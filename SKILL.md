@@ -7,6 +7,30 @@ description: Builds the house for a new project before any code is written — f
 
 **A project gets its house before it gets code.** Twelve things. Repo last.
 
+## The templates live beside this file
+
+Every path below is relative to this skill's own folder:
+
+```
+~/.claude/skills/building-neighborhood/
+├─ SKILL.md          <- this file
+└─ templates/
+   ├─ README.md
+   ├─ plan.md
+   ├─ LICENSE
+   ├─ CHANGELOG.md
+   ├─ artifact.html
+   ├─ COMO_SE_ESCRIBE_EL_CHANGELOG.md
+   └─ COMO_SE_ESCRIBE_EL_ARTIFACT.md
+```
+
+🔴 **Read a template before writing the file it starts.** Do not write
+any of the twelve from memory — open the template, copy it, then fill it in.
+
+```bash
+cat ~/.claude/skills/building-neighborhood/templates/README.md
+```
+
 ## When this runs
 
 Anything that is not a one-off gets a house. A script that will be run again,
@@ -27,16 +51,16 @@ Build in this order. Each one is checked off out loud.
 
 | # | Thing | Holds |
 |---|---|---|
-| 1 | `README.md` | what it is · where it came from · **why you want it** · scope |
-| 2 | `plan/` | the steps, and **what "done" looks like** |
+| 1 | `README.md` | what it is · where it came from · **why you want it** · scope. **Open `templates/README.md`** |
+| 2 | `plan/` | the steps, and **what "done" looks like**. **Open `templates/plan.md`** |
 | 3 | `specs/` | what gets used and how — tools, commands, limits |
 | 4 | `scripts/` | the code |
 | 5 | `tests/` | the proof |
 | 6 | `docs/` | measurements, findings, reviews |
-| 7 | `decisiones/` | what the owner decided, in their own words, the date |
-| 8 | `CHANGELOG.md` | what changed and when |
-| 9 | `LICENSE` | see **shouting placeholders** below |
-| 10 | its skill | `~/.claude/skills/building-<nombre>/` |
+| 7 | `decisions/` | what the owner decided, in their own words, the date |
+| 8 | `CHANGELOG.md` | what changed and when. **Open `templates/CHANGELOG.md` and read `templates/COMO_SE_ESCRIBE_EL_CHANGELOG.md` first** |
+| 9 | `LICENSE` | **Open `templates/LICENSE`**, and see **shouting placeholders** below |
+| 10 | its skill | `~/.claude/skills/building-<name>/` |
 | 11 | its row | in `<your-projects-folder>/INDEX.md` |
 | 12 | its artifact | **the page the owner opens** — born with the project. Template: `templates/artifact.html`, rules in `templates/COMO_SE_ESCRIBE_EL_ARTIFACT.md` |
 
@@ -63,7 +87,7 @@ leaving a real project homeless.**
 | | The question | What a NO means |
 |---|---|---|
 | 1 | **Will it outlive this conversation?** Will anyone open it again next week? | If it dies when the window closes, it is a task. Do it and move on. |
-| 2 | **Will somebody need to know WHY later?** Are there decisions in it, not just steps? | No decisions, no need for a `decisiones/` folder. |
+| 2 | **Will somebody need to know WHY later?** Are there decisions in it, not just steps? | No decisions, no need for a `decisions/` folder. |
 | 3 | **Does it have more than one moving part?** Several files, several steps, something that can break in pieces? | One file that does one thing is a script, not a project. |
 | 4 | **Will it be handed over?** To another session, another person, your future self with no memory of today? | If only you will ever touch it, today, it does not need a map. |
 | 5 | **Can it be named in one line?** *"It does X so that Y."* | If the line will not come out, the idea is not ready to be built. Say so instead of building a folder to think in. |
@@ -102,7 +126,7 @@ that lies.**
 | `CHANGELOG.md` | **written for agents.** What changed, which files, what is now CLOSED, what is still OPEN |
 | `README.md` | the state table matches the disk |
 | `plan/` | each step's state is true |
-| `decisiones/` | anything the owner decided today, in their own words |
+| `decisions/` | anything the owner decided today, in their own words |
 | its artifact | the page says what the disk says |
 | `INDEX.md` | the row still describes the project |
 | platform bridges | anything that only works on your current OS is written in the CHANGELOG as `OPEN:`, so a future move finds it |
