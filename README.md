@@ -1,6 +1,6 @@
 # building-neighborhood — a house for every project, before any code
 
-> **A project gets its house before it gets code.** Twelve things, in order, and the repo comes last. *You put the shoe on before the sock.*
+> **A project gets its house before it gets code.** Twelve things, in order, and the repo comes last.
 
 A [Claude Code](https://claude.com/claude-code) skill. Drop it in `~/.claude/skills/` and it loads itself when a new project starts.
 
@@ -33,11 +33,11 @@ This one answers a question that keeps costing people days: *where does this thi
 ## ⚠️ Warnings
 
 > 🔴 **EDIT THE PLACEHOLDERS BEFORE YOU USE IT.**
-> `<your-projects-folder>`, `<your-house-folder>`, `<your-loose-folder>`, `<your-archive-folder>` and `INDEX.md` are yours to set. Until you do, the skill points nowhere.
+> `<your-projects-folder>`, `<your-notes-folder>`, `<your-loose-folder>` and `INDEX.md` are yours to set. Until you do, the skill points nowhere.
 
 📄 **It will tell you to write a licence file that says `NOT LICENSED YET`.** That is on purpose — an unlicensed repo is one nobody may legally use. **Pick yours before you publish.**
 
-🏠 **It came out of one house and still smells like it.** Some rules are opinions, not laws: twelve files is a lot for a small thing, and one quote is still in Spanish. Take what is useful.
+🏠 **Some of this is opinion, not law.** Twelve files is a lot for a small thing. Take what is useful and drop the rest.
 
 ## 📦 What is in here
 
