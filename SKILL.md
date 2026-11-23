@@ -47,9 +47,6 @@ Build in this order. Each one is checked off out loud.
 🔴 **No empty rooms.** Every file a project is born with says something true,
 including "this is not decided yet, and here is who decides."
 
-An empty file reads as handled. That is the same bug as a program that answers
-"nothing" when the truth is "I could not look."
-
 | File | Born saying |
 |---|---|
 | `LICENSE` | `NOT LICENSED YET.` + **you pick your own license before it goes public** + without one, nobody may legally use it |
@@ -57,9 +54,6 @@ An empty file reads as handled. That is the same bug as a program that answers
 | `plan/` | the steps, even if step 1 is "decide X with the owner" |
 | `tests/` | **no placeholder.** Either a real test, or the README says in plain words: no tests yet |
 | artifact | may say "design approved, nothing built yet" — **it may not be promised for later** |
-
-*Two projects in the map table say "página pendiente." Those are artifacts that
-were owed and never made. The artifact is born with the project.*
 
 ## 🚪 First: is this a project at all?
 
@@ -111,37 +105,10 @@ that lies.**
 | `decisiones/` | anything the owner decided today, in their own words |
 | its artifact | the page says what the disk says |
 | `INDEX.md` | the row still describes the project |
-
-**Why it is not optional:** the CHANGELOG is how a returning session learns
-what changed while it was away. **A stale CHANGELOG makes a resumed session
-trust its own stale memory, which is exactly the thing it exists to prevent.**
+| platform bridges | anything that only works on your current OS is written in the CHANGELOG as `OPEN:`, so a future move finds it |
 
 **The CHANGELOG is for agents, not for people.** Its shape and its rules are in
 `templates/COMO_SE_ESCRIBE_EL_CHANGELOG.md`.
-
-## 🐧 BUILT FOR LINUX, BRIDGED ON WINDOWS
-
-**If you know where this is going to run one day, build for there now.** This
-skill was written in a house moving from Windows to Linux, so the rules below
-name those two. Swap them for your own move — the shape of the rule is what
-matters, not the two systems.
-
-**So anything built from here is built for where it is going:**
-
-| | |
-|---|---|
-| **scheduling** | `cron`. **Never a Windows scheduled task** |
-| **paths** | no `C:\` baked in; read the home directory |
-| **shell** | POSIX `sh`, not PowerShell, where there is a choice |
-| **Windows** | a bridge, named as temporary, that is deleted on the move |
-
-🔴 **Why it matters more than taste:** a Windows-only piece does not fail loudly
-after the move — **it silently stops existing.** Nothing runs, nothing errors,
-and whatever depended on it goes quiet. *That is the exact failure the whole
-house is built to prevent, caused by how it was built.*
-
-**Any Windows-only part is written down as a bridge in the project's CHANGELOG,
-as `OPEN:`, so the move finds it instead of discovering it.**
 
 ## Templates
 
@@ -154,6 +121,6 @@ not forms to fill blindly — a README that says nothing true is worse than none
 | `CHANGELOG.md` + `COMO_SE_ESCRIBE_EL_CHANGELOG.md` | **written for agents.** Four kinds of line: changed + files · CLOSED · OPEN · MOVED |
 | `artifact.html` + `COMO_SE_ESCRIBE_EL_ARTIFACT.md` | **the page, and it is the only one of the twelve that is for the owner.** A working page: change six color tokens, fill five sections |
 
-🔑 **The page exists so the owner can see where a project stands without asking us.**
+🔑 **The page exists so the owner can see where a project stands without asking anyone.**
 Its section 5 ends with one line saying what waits on the owner's word — or "nothing",
 so the owner never has to guess whether they are holding something up.

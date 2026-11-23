@@ -21,6 +21,16 @@ This one answers a question that keeps costing people days: *where does this thi
 
 **Five questions before anything gets built**, because a house for a one-off costs as much as leaving a real project homeless. Three or more yes and it builds; mostly no and it tells you to just do the work.
 
+## 💡 Why it works this way
+
+**No empty rooms.** Every file a project is born with says something true, including "this is not decided yet, and here is who decides." *An empty file reads as handled — the same bug as a program that answers "nothing" when the truth is "I could not look."*
+
+**The CHANGELOG is for agents, not for people.** It is how a returning session learns what changed while it was away. A stale one makes a resumed session trust its own stale memory, which is exactly the thing it exists to prevent.
+
+**Build for where it is going to run.** If you know you will move machines one day — a different OS, a server, someone else's laptop — write for there now, and mark anything that only works where you are today as a bridge in the CHANGELOG. *A platform-specific piece does not fail loudly after a move. It silently stops existing: nothing runs, nothing errors, and whatever depended on it goes quiet.*
+
+**The repo comes last.** A project that has a plan, decisions and a changelog before it has code is a project someone can pick up. One that got a repo first is a folder of guesses.
+
 ## 📏 Limits and scope
 
 | | |
