@@ -1,0 +1,170 @@
+<title>NOMBRE DEL PROYECTO</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* PLANTILLA DE ARTIFACT — building-neighborhood.
+     Se cambian los tokens de color de abajo para darle cara propia al proyecto.
+     TODO LO DEMÁS se puede dejar igual: la estructura es la misma para todos. */
+  :root {
+    /* ── CAMBIAR ESTOS SEIS para que el proyecto tenga su propio color ── */
+    --accent: #3d4fa8;         /* el color del proyecto */
+    --accent-soft: #e2e6f6;    /* el mismo, muy claro */
+    --accent-dark: #8e9ce8;    /* el mismo, para modo oscuro */
+    --accent-soft-dark: #1e2440;
+    --bg: #f5f5f7;
+    --bg-dark: #121317;
+    /* ── de aquí para abajo, normalmente no se toca ── */
+    --surface: #ffffff;
+    --line: #dedfe4;
+    --fg: #1d1f25;
+    --muted: #686e7a;
+    --green: #2f6b45;
+    --green-soft: #dcefe3;
+    --amber: #96701d;
+    --red: #9c3b32;
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: var(--bg-dark); --surface: #1b1d23; --line: #2c2f37; --fg: #e8eaef;
+      --muted: #969cab; --accent: var(--accent-dark); --accent-soft: var(--accent-soft-dark);
+      --green: #7cba93; --green-soft: #17261d; --amber: #d6ab53; --red: #e0837a;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: var(--bg-dark); --surface: #1b1d23; --line: #2c2f37; --fg: #e8eaef;
+    --muted: #969cab; --accent: var(--accent-dark); --accent-soft: var(--accent-soft-dark);
+    --green: #7cba93; --green-soft: #17261d; --amber: #d6ab53; --red: #e0837a;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font-body);
+    font-size: 16px; line-height: 1.6;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 64px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+
+  header { display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0; max-width: 62ch; }
+
+  /* La frase del proyecto — su regla en una línea, o sus palabras */
+  .quote-box {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 14px 16px; border-radius: 0 6px 6px 0; margin: 0;
+    font-family: var(--font-display); font-weight: 600;
+  }
+  .quote-box small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); margin-top: 6px; font-size: 0.85rem; }
+
+  h2 {
+    font-family: var(--font-display); font-size: 0.78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+    margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--font-display); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+  td code, p code, li code { font-size: 0.85em; background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
+
+  .pill { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; display: inline-block; }
+  .ok { background: var(--green-soft); color: var(--green); }
+  .wait { background: color-mix(in srgb, var(--amber) 20%, transparent); color: var(--amber); }
+  .blocked { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+
+  /* Lista de cosas numeradas (pasos, piezas, reglas) */
+  ol.rules { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; counter-reset: r; }
+  ol.rules li { counter-increment: r; padding-left: 34px; position: relative; }
+  ol.rules li::before {
+    content: counter(r); position: absolute; left: 0; top: 1px;
+    font-family: var(--font-display); font-weight: 700; font-size: 0.8rem;
+    color: var(--accent); background: var(--accent-soft);
+    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  }
+  ol.rules strong { display: block; }
+  ol.rules span { color: var(--muted); font-size: 0.92rem; }
+
+  /* Tarjetas sueltas, cuando hay cosas que no son una tabla */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+  .card strong { display: block; font-family: var(--font-display); font-size: 0.95rem; }
+  .card span { color: var(--muted); font-size: 0.85rem; }
+
+  blockquote {
+    margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line);
+    display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem;
+  }
+  blockquote p { margin: 0; }
+  blockquote cite { color: var(--muted); font-style: normal; font-size: 0.85rem; }
+
+  footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+
+<div class="wrap">
+
+  <!-- ① QUÉ ES. En dos líneas, sin tecnicismos. -->
+  <header>
+    <h1>NOMBRE DEL PROYECTO</h1>
+    <p class="sub">Qué es, en una o dos líneas, en palabras de casa.</p>
+    <p class="quote-box">
+      La frase del proyecto &mdash; su regla en una línea, o las palabras de quien dirige la casa.
+      <small>Quien dirige la casa, DD mes AAAA</small>
+    </p>
+  </header>
+
+  <!-- ② POR QUÉ EXISTE. Qué nos pasó que lo hizo falta. -->
+  <section>
+    <h2>Por qué existe</h2>
+    <p class="sub">Lo que pasó que lo hizo necesario. Concreto: qué se rompió, qué costó, qué no se vio a tiempo.</p>
+  </section>
+
+  <!-- ③ CÓMO FUNCIONA. Tabla, pasos o tarjetas — lo que se lea mejor. -->
+  <section>
+    <h2>Cómo funciona</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Qué</th><th>Cómo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Una pieza</strong></td><td>qué hace</td></tr>
+          <tr><td><strong>Otra pieza</strong></td><td>qué hace</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ④ LAS REGLAS. Las que no se negocian. -->
+  <section>
+    <h2>Las reglas</h2>
+    <ol class="rules">
+      <li><strong>La primera regla.</strong><span>Por qué, en una línea.</span></li>
+      <li><strong>La segunda.</strong><span>Por qué.</span></li>
+    </ol>
+  </section>
+
+  <!-- ⑤ DÓNDE VA — la sección que de verdad usa quien dirige la casa. Honesta: lo hecho y lo que falta. -->
+  <section>
+    <h2>Dónde va &mdash; DD mes AAAA</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Parte</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>Lo que está hecho</td><td><span class="pill ok">hecho</span></td></tr>
+          <tr><td>Lo que falta</td><td><span class="pill wait">pendiente</span></td></tr>
+          <tr><td>Lo que espera a otra cosa</td><td><span class="pill blocked">bloqueado</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:16px"><strong>Lo que espera la palabra de quien dirige la casa:</strong> la decisión que es de quien dirige la casa, o &ldquo;nada&rdquo;.</p>
+  </section>
+
+  <footer>
+    Skill: <code>building-NOMBRE</code> &middot; Casa: <code>&lt;your-projects-folder&gt;/NOMBRE/</code> &middot; Sirve a toda la casa.
+  </footer>
+
+</div>
