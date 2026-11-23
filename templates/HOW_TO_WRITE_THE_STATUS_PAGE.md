@@ -42,8 +42,7 @@ something up.*
 - **The date goes in the "where it stands" heading.** A state with no date is a
   claim with no age.
 - **Born with the project, even empty.** A page that says "design approved,
-  nothing built" is honest. **A promised page that never arrives is the bug** --
-  two projects in the map table still say "página pendiente."
+  nothing built" is honest. **A promised page that never arrives is the bug.**
 - **Updated before closing.** Same rule as the CHANGELOG. **If the page says
   something the disk does not, the disk wins and the page gets fixed.**
 
@@ -55,8 +54,8 @@ pills, so nobody ever skips the page because starting from blank felt like work.
 needs.** A project with a diagram should have a diagram; one that is about
 numbers should show numbers.
 
-*That is the actual bug it fixes: two projects in the map table still say
-"página pendiente" because making a page felt like a project of its own.*
+*That is the bug it fixes: a page never gets made because making one feels
+like a project of its own.*
 
 `artifact.html` is a complete working page. Change the six color tokens at the
 top of `:root` so the project has its own face; **everything else can stay.**

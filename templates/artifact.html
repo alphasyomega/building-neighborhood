@@ -1,19 +1,19 @@
-<title>NOMBRE DEL PROYECTO</title>
+<title>PROJECT NAME</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-  /* PLANTILLA DE ARTIFACT — building-neighborhood.
-     Se cambian los tokens de color de abajo para darle cara propia al proyecto.
-     TODO LO DEMÁS se puede dejar igual: la estructura es la misma para todos. */
+  /* ARTIFACT TEMPLATE — building-neighborhood.
+     Change the color tokens below to give the project its own look.
+     EVERYTHING ELSE can stay as it is: the structure is the same for every project. */
   :root {
-    /* ── CAMBIAR ESTOS SEIS para que el proyecto tenga su propio color ── */
-    --accent: #3d4fa8;         /* el color del proyecto */
-    --accent-soft: #e2e6f6;    /* el mismo, muy claro */
-    --accent-dark: #8e9ce8;    /* el mismo, para modo oscuro */
+    /* ── CHANGE THESE SIX so the project has its own color ── */
+    --accent: #3d4fa8;         /* the project's color */
+    --accent-soft: #e2e6f6;    /* the same, very light */
+    --accent-dark: #8e9ce8;    /* the same, for dark mode */
     --accent-soft-dark: #1e2440;
     --bg: #f5f5f7;
     --bg-dark: #121317;
-    /* ── de aquí para abajo, normalmente no se toca ── */
+    /* ── from here down, normally not touched ── */
     --surface: #ffffff;
     --line: #dedfe4;
     --fg: #1d1f25;
@@ -53,7 +53,7 @@
   h1 { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 2.9rem); line-height: 1.1; margin: 0; letter-spacing: -0.02em; }
   .sub { color: var(--muted); margin: 0; max-width: 62ch; }
 
-  /* La frase del proyecto — su regla en una línea, o sus palabras */
+  /* The project's phrase — its rule in one line, or its own words */
   .quote-box {
     background: var(--accent-soft); border-left: 3px solid var(--accent);
     padding: 14px 16px; border-radius: 0 6px 6px 0; margin: 0;
@@ -78,7 +78,7 @@
   .wait { background: color-mix(in srgb, var(--amber) 20%, transparent); color: var(--amber); }
   .blocked { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
 
-  /* Lista de cosas numeradas (pasos, piezas, reglas) */
+  /* Numbered list (steps, pieces, rules) */
   ol.rules { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; counter-reset: r; }
   ol.rules li { counter-increment: r; padding-left: 34px; position: relative; }
   ol.rules li::before {
@@ -90,7 +90,7 @@
   ol.rules strong { display: block; }
   ol.rules span { color: var(--muted); font-size: 0.92rem; }
 
-  /* Tarjetas sueltas, cuando hay cosas que no son una tabla */
+  /* Loose cards, for when there is something that is not a table */
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
   .card strong { display: block; font-family: var(--font-display); font-size: 0.95rem; }
@@ -108,63 +108,63 @@
 
 <div class="wrap">
 
-  <!-- ① QUÉ ES. En dos líneas, sin tecnicismos. -->
+  <!-- ① WHAT IT IS. In one or two lines, no jargon. -->
   <header>
-    <h1>NOMBRE DEL PROYECTO</h1>
-    <p class="sub">Qué es, en una o dos líneas, en palabras de casa.</p>
+    <h1>PROJECT NAME</h1>
+    <p class="sub">What it is, in one or two lines, in plain words.</p>
     <p class="quote-box">
-      La frase del proyecto &mdash; su regla en una línea, o las palabras de quien dirige la casa.
-      <small>Quien dirige la casa, DD mes AAAA</small>
+      The project phrase &mdash; its rule in one line, or the owner's own words.
+      <small>Owner, DD Month YYYY</small>
     </p>
   </header>
 
-  <!-- ② POR QUÉ EXISTE. Qué nos pasó que lo hizo falta. -->
+  <!-- ② WHY IT EXISTS. What happened that made it necessary. -->
   <section>
-    <h2>Por qué existe</h2>
-    <p class="sub">Lo que pasó que lo hizo necesario. Concreto: qué se rompió, qué costó, qué no se vio a tiempo.</p>
+    <h2>Why it exists</h2>
+    <p class="sub">What happened that made it necessary. Be concrete: what broke, what it cost, what was not seen in time.</p>
   </section>
 
-  <!-- ③ CÓMO FUNCIONA. Tabla, pasos o tarjetas — lo que se lea mejor. -->
+  <!-- ③ HOW IT WORKS. Table, steps or cards — whatever reads best. -->
   <section>
-    <h2>Cómo funciona</h2>
+    <h2>How it works</h2>
     <div class="scroll">
       <table>
-        <thead><tr><th>Qué</th><th>Cómo</th></tr></thead>
+        <thead><tr><th>What</th><th>How</th></tr></thead>
         <tbody>
-          <tr><td><strong>Una pieza</strong></td><td>qué hace</td></tr>
-          <tr><td><strong>Otra pieza</strong></td><td>qué hace</td></tr>
+          <tr><td><strong>One piece</strong></td><td>what it does</td></tr>
+          <tr><td><strong>Another piece</strong></td><td>what it does</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
-  <!-- ④ LAS REGLAS. Las que no se negocian. -->
+  <!-- ④ THE RULES. The ones that are not negotiable. -->
   <section>
-    <h2>Las reglas</h2>
+    <h2>The rules</h2>
     <ol class="rules">
-      <li><strong>La primera regla.</strong><span>Por qué, en una línea.</span></li>
-      <li><strong>La segunda.</strong><span>Por qué.</span></li>
+      <li><strong>The first rule.</strong><span>Why, in one line.</span></li>
+      <li><strong>The second.</strong><span>Why.</span></li>
     </ol>
   </section>
 
-  <!-- ⑤ DÓNDE VA — la sección que de verdad usa quien dirige la casa. Honesta: lo hecho y lo que falta. -->
+  <!-- ⑤ WHERE IT GOES — the section the owner really uses. Honest: what is done and what is missing. -->
   <section>
-    <h2>Dónde va &mdash; DD mes AAAA</h2>
+    <h2>Where it goes &mdash; DD Month YYYY</h2>
     <div class="scroll">
       <table>
-        <thead><tr><th>Parte</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Part</th><th>Status</th></tr></thead>
         <tbody>
-          <tr><td>Lo que está hecho</td><td><span class="pill ok">hecho</span></td></tr>
-          <tr><td>Lo que falta</td><td><span class="pill wait">pendiente</span></td></tr>
-          <tr><td>Lo que espera a otra cosa</td><td><span class="pill blocked">bloqueado</span></td></tr>
+          <tr><td>What is done</td><td><span class="pill ok">done</span></td></tr>
+          <tr><td>What is missing</td><td><span class="pill wait">pending</span></td></tr>
+          <tr><td>What waits on something else</td><td><span class="pill blocked">blocked</span></td></tr>
         </tbody>
       </table>
     </div>
-    <p class="sub" style="margin-top:16px"><strong>Lo que espera la palabra de quien dirige la casa:</strong> la decisión que es de quien dirige la casa, o &ldquo;nada&rdquo;.</p>
+    <p class="sub" style="margin-top:16px"><strong>What waits on the owner's word:</strong> the decision that belongs to the owner, or &ldquo;nothing&rdquo;.</p>
   </section>
 
   <footer>
-    Skill: <code>building-NOMBRE</code> &middot; Casa: <code>&lt;your-projects-folder&gt;/NOMBRE/</code> &middot; Sirve a toda la casa.
+    Skill: <code>building-NAME</code> &middot; Folder: <code>&lt;your-projects-folder&gt;/NAME/</code> &middot; Serves everyone.
   </footer>
 
 </div>

@@ -20,8 +20,8 @@ Every path below is relative to this skill's own folder:
    ├─ LICENSE
    ├─ CHANGELOG.md
    ├─ artifact.html
-   ├─ COMO_SE_ESCRIBE_EL_CHANGELOG.md
-   └─ COMO_SE_ESCRIBE_EL_ARTIFACT.md
+   ├─ HOW_TO_WRITE_THE_CHANGELOG.md
+   └─ HOW_TO_WRITE_THE_STATUS_PAGE.md
 ```
 
 🔴 **Read a template before writing the file it starts.** Do not write
@@ -58,11 +58,11 @@ Build in this order. Each one is checked off out loud.
 | 5 | `tests/` | the proof |
 | 6 | `docs/` | measurements, findings, reviews |
 | 7 | `decisions/` | what the owner decided, in their own words, the date |
-| 8 | `CHANGELOG.md` | what changed and when. **Open `templates/CHANGELOG.md` and read `templates/COMO_SE_ESCRIBE_EL_CHANGELOG.md` first** |
+| 8 | `CHANGELOG.md` | what changed and when. **Open `templates/CHANGELOG.md` and read `templates/HOW_TO_WRITE_THE_CHANGELOG.md` first** |
 | 9 | `LICENSE` | **Open `templates/LICENSE`**, and see **shouting placeholders** below |
 | 10 | its skill | `~/.claude/skills/building-<name>/` |
 | 11 | its row | in `<your-projects-folder>/INDEX.md` |
-| 12 | its artifact | **the page the owner opens** — born with the project. Template: `templates/artifact.html`, rules in `templates/COMO_SE_ESCRIBE_EL_ARTIFACT.md` |
+| 12 | its artifact | **the page the owner opens** — born with the project. Template: `templates/artifact.html`, rules in `templates/HOW_TO_WRITE_THE_STATUS_PAGE.md` |
 
 **Then, and only then, the repo.**
 
@@ -132,7 +132,7 @@ that lies.**
 | platform bridges | anything that only works on your current OS is written in the CHANGELOG as `OPEN:`, so a future move finds it |
 
 **The CHANGELOG is for agents, not for people.** Its shape and its rules are in
-`templates/COMO_SE_ESCRIBE_EL_CHANGELOG.md`.
+`templates/HOW_TO_WRITE_THE_CHANGELOG.md`.
 
 ## Templates
 
@@ -142,8 +142,8 @@ not forms to fill blindly — a README that says nothing true is worse than none
 | File | What it gives |
 |---|---|
 | `README.md` · `plan.md` · `LICENSE` | the starting text |
-| `CHANGELOG.md` + `COMO_SE_ESCRIBE_EL_CHANGELOG.md` | **written for agents.** Four kinds of line: changed + files · CLOSED · OPEN · MOVED |
-| `artifact.html` + `COMO_SE_ESCRIBE_EL_ARTIFACT.md` | **the page, and it is the only one of the twelve that is for the owner.** A working page: change six color tokens, fill five sections |
+| `CHANGELOG.md` + `HOW_TO_WRITE_THE_CHANGELOG.md` | **written for agents.** Four kinds of line: changed + files · CLOSED · OPEN · MOVED |
+| `artifact.html` + `HOW_TO_WRITE_THE_STATUS_PAGE.md` | **the page, and it is the only one of the twelve that is for the owner.** A working page: change six color tokens, fill five sections |
 
 🔑 **The page exists so the owner can see where a project stands without asking anyone.**
 Its section 5 ends with one line saying what waits on the owner's word — or "nothing",
