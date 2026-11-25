@@ -16,11 +16,13 @@ Every path below is relative to this skill's own folder:
 ├─ SKILL.md          <- this file
 └─ templates/
    ├─ README.md
+   ├─ PUBLIC_README.md
    ├─ plan.md
    ├─ LICENSE
    ├─ CHANGELOG.md
    ├─ artifact.html
    ├─ HOW_TO_WRITE_THE_CHANGELOG.md
+   ├─ HOW_TO_WRITE_THE_PUBLIC_README.md
    └─ HOW_TO_WRITE_THE_STATUS_PAGE.md
 ```
 
@@ -141,7 +143,8 @@ not forms to fill blindly — a README that says nothing true is worse than none
 
 | File | What it gives |
 |---|---|
-| `README.md` · `plan.md` · `LICENSE` | the starting text |
+| `README.md` · `plan.md` · `LICENSE` | the starting text of the HOUSE readme — the one for you |
+| `PUBLIC_README.md` + `HOW_TO_WRITE_THE_PUBLIC_README.md` | **the front door of anything you publish**, and a different page from the house one. Eight sections in a fixed order, because a stranger reads top to bottom and leaves when they stop caring: what it is · how it works · the problem · install and run · how to use it · limits · shape it to your own setup · credits and licence. 🔴 **Limits come late, never near the top** |
 | `CHANGELOG.md` + `HOW_TO_WRITE_THE_CHANGELOG.md` | **written for agents.** Four kinds of line: changed + files · CLOSED · OPEN · MOVED |
 | `artifact.html` + `HOW_TO_WRITE_THE_STATUS_PAGE.md` | **the page, and it is the only one of the twelve that is for the owner.** A working page: change six color tokens, fill five sections |
 

@@ -54,7 +54,7 @@ This one answers a question that keeps costing people days: *where does this thi
 | | |
 |---|---|
 | `SKILL.md` | the skill |
-| `templates/` | the starting text for each of the twelve, plus two documents on how to write a CHANGELOG for agents and a status page for a human |
+| `templates/` | the starting text for each of the twelve, plus three documents on how to write them: a CHANGELOG for agents, a status page for a human, and the public README for a stranger |
 
 ## 📄 Licence
 
