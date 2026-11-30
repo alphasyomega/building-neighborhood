@@ -2,7 +2,7 @@
 
 > **A project gets its house before it gets code.** Twelve things, in order, and the repo comes last.
 
-A [Claude Code](https://claude.com/claude-code) skill plus an optional zero-dependency Python checker. Drop `SKILL.md` in `~/.claude/skills/` and it loads itself whenever a new project starts — asking five questions first to see if it is a real project, then building its folder, plan, decisions, agent-facing `CHANGELOG.md`, licence placeholder, and index row before the first line of code.
+An agent skill (works in **Claude Code, Antigravity, Codex, Cursor, Grok**, or any AI assistant that reads `SKILL.md` / Markdown instructions) plus an optional zero-dependency Python checker. Drop `SKILL.md` into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and it loads itself whenever a new project starts — asking five questions first to see if it is a real project, then building its folder, plan, decisions, agent-facing `CHANGELOG.md`, licence placeholder, and index row before the first line of code.
 
 ---
 
@@ -42,6 +42,20 @@ python -m unittest discover -s tests -v
 When it passes, the last line prints `OK` (`Ran 6 tests`).
 
 ## 🧰 How to use it
+
+```mermaid
+flowchart LR
+    P["projects/ folder\n+ optional INDEX.md"] --> S["scripts/check_houses.py\n(Python stdlib, 0 AI tokens)"]
+    S -- "all good" --> E0["Exit 0\nOK"]
+    S -- "missing file / row" --> E1["Exit 1\nFINDING"]
+    S -- "unreadable / bad UTF-8" --> E2["Exit 2\nERROR: could not look"]
+    style S fill:#6e40c9,color:#fff
+    style E0 fill:#1f883d,color:#fff
+    style E1 fill:#bf8700,color:#fff
+    style E2 fill:#cf222e,color:#fff
+```
+
+The checker reads your project folders and optional `INDEX.md`, then exits `0` when clean, `1` when something is missing, or `2` when it could not look.
 
 **Check all project houses in a folder:**
 
@@ -89,7 +103,7 @@ This was built for one layout; yours will be shaped differently. **Edit the plac
 
 ## 🙏 Credits
 
-Built by [alphasyomega](https://github.com/alphasyomega) and Claude. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it. Full list: [CREDITS.md](CREDITS.md).
+Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it. Full list: [CREDITS.md](CREDITS.md).
 
 ## 📄 Licence
 

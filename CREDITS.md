@@ -1,6 +1,6 @@
 # Credits
 
-**Built by [alphasyomega](https://github.com/alphasyomega) and Claude.**
+**Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini.**
 
 Ideas carry the name of whoever had them, also when we did not take their code.
 
