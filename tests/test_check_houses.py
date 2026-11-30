@@ -1,4 +1,6 @@
+import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -83,6 +85,25 @@ class TestCheckHouses(unittest.TestCase):
                 findings, errors = check_houses(pdir)
             self.assertEqual(findings, [])
             self.assertTrue(errors)
+
+    def test_newer_work_file_flags_stale_changelog(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = root / "projects" / "gamma"
+            (house / "scripts").mkdir(parents=True)
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            work = house / "scripts" / "app.py"
+            work.write_text("print('hi')\n", encoding="utf-8")
+            old = time.time() - 3600
+            os.utime(house / "CHANGELOG.md", (old, old))
+
+            findings, errors = check_houses(root / "projects")
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("gamma: scripts/app.py is newer than CHANGELOG.md" in f for f in findings),
+                findings,
+            )
 
 
 if __name__ == "__main__":

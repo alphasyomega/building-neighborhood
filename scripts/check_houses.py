@@ -17,6 +17,38 @@ import sys
 from pathlib import Path
 
 REQUIRED_FILES = ("README.md", "CHANGELOG.md", "LICENSE")
+SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "runs", ".takano-ordenes"}
+DOC_FILES = {"CHANGELOG.md", "README.md", "LICENSE"}
+STALE_GRACE_SECONDS = 60.0
+
+
+def _newest_work_file(house: Path) -> tuple[Path | None, float, list[str]]:
+    """Return (newest_path, newest_mtime, errors) for non-doc files inside a house."""
+    newest_path: Path | None = None
+    newest_mtime = 0.0
+    errors: list[str] = []
+
+    def _on_walk_error(exc: OSError) -> None:
+        errors.append(f"could not look: cannot walk {exc.filename or house}: {exc}")
+
+    for dirpath, dirnames, filenames in os.walk(house, onerror=_on_walk_error):
+        dirnames[:] = [d for d in dirnames if not d.startswith(".") and d not in SKIP_DIRS]
+        rel_dir = Path(dirpath).relative_to(house)
+        for fname in filenames:
+            if fname.startswith("."):
+                continue
+            if rel_dir == Path(".") and fname in DOC_FILES:
+                continue
+            fpath = Path(dirpath) / fname
+            try:
+                mtime = fpath.stat().st_mtime
+            except OSError as exc:
+                errors.append(f"could not look: cannot stat {fpath}: {exc}")
+                continue
+            if mtime > newest_mtime:
+                newest_mtime = mtime
+                newest_path = fpath
+    return newest_path, newest_mtime, errors
 
 
 def _index_has_project(index_text: str, name: str) -> bool:
@@ -83,6 +115,7 @@ def check_houses(
         if not stat.S_ISDIR(hst.st_mode):
             continue
 
+        changelog_mtime: float | None = None
         for req in required_files:
             req_path = house / req
             try:
@@ -94,6 +127,17 @@ def check_houses(
             else:
                 if not stat.S_ISREG(rst.st_mode):
                     findings.append(f"{name}: missing {req} at house root")
+                elif req == "CHANGELOG.md":
+                    changelog_mtime = rst.st_mtime
+
+        if changelog_mtime is not None:
+            newest_path, newest_mtime, walk_errors = _newest_work_file(house)
+            errors.extend(walk_errors)
+            if newest_path is not None and newest_mtime > changelog_mtime + STALE_GRACE_SECONDS:
+                rel = newest_path.relative_to(house).as_posix()
+                findings.append(
+                    f"{name}: {rel} is newer than CHANGELOG.md — update docs before closing"
+                )
 
         if index_text is not None and not _index_has_project(index_text, name):
             findings.append(f"{name}: not listed in {index_path.name}")

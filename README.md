@@ -47,7 +47,7 @@ When it passes, the last line prints `OK` (`Ran 6 tests`).
 flowchart LR
     P["projects/ folder\n+ optional INDEX.md"] --> S["scripts/check_houses.py\n(Python stdlib, 0 AI tokens)"]
     S -- "all good" --> E0["Exit 0\nOK"]
-    S -- "missing file / row" --> E1["Exit 1\nFINDING"]
+    S -- "missing file / row / stale docs" --> E1["Exit 1\nFINDING"]
     S -- "unreadable / bad UTF-8" --> E2["Exit 2\nERROR: could not look"]
     style S fill:#6e40c9,color:#fff
     style E0 fill:#1f883d,color:#fff
@@ -71,8 +71,10 @@ python scripts/check_houses.py path/to/projects --index path/to/INDEX.md
 
 What comes back:
 - Exit `0`: `OK: all project houses pass.`
-- Exit `1`: prints `FINDING: <project>: missing CHANGELOG.md at house root` (or `LICENSE`, `README.md`, or `not listed in INDEX.md`).
+- Exit `1`: prints `FINDING: <project>: missing CHANGELOG.md at house root` (or `LICENSE`, `README.md`, `not listed in INDEX.md`, or `<file> is newer than CHANGELOG.md — update docs before closing`).
 - Exit `2`: prints `ERROR: could not look: ...` to stderr when a folder or index is missing, unreadable, or has invalid UTF-8.
+
+> **Tip — don't let it nag you all day:** run `check_houses.py` at the **end of a session** (for example, on a `SessionEnd` hook or right before wrapping up), not on every file edit. It stays quiet while you work and taps you on the shoulder once when it is time to tidy up.
 
 ## 📏 Limits and scope
 
