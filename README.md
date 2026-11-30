@@ -55,6 +55,8 @@ This one answers a question that keeps costing people days: *where does this thi
 |---|---|
 | `SKILL.md` | the skill |
 | `templates/` | the starting text for each of the twelve, plus three documents on how to write them: a CHANGELOG for agents, a status page for a human, and the public README for a stranger |
+| `scripts/check_houses.py` | optional zero-dependency Python checker (0 AI tokens) that verifies every project house has `README.md`, `CHANGELOG.md`, `LICENSE`, and an `INDEX.md` row |
+| `tests/test_check_houses.py` | unit tests for `check_houses.py` (`python -m unittest discover -s tests`) |
 
 ## 📄 Licence
 
