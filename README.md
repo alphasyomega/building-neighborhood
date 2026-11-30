@@ -32,7 +32,7 @@ On the other side, building a full structure for a one-off script wastes just as
 
 Tested on Windows with Python 3.12 (standard library only, no third-party packages).
 
-1. **Install the skill** — copy `SKILL.md` and `templates/` into your Claude Code skills folder (`~/.claude/skills/building-neighborhood/`).
+1. **Install the skill** — copy `SKILL.md` and `templates/` into your agent's skills folder (e.g. `~/.claude/skills/building-neighborhood/` for Claude Code, `~/.agents/skills/building-neighborhood/` for Antigravity/Codex, or wherever your agent reads Markdown instructions).
 2. **Prove the optional checker works on your machine** (runs 6 unit tests in under 0.1s):
 
 ```bash
