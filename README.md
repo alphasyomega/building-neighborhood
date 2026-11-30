@@ -1,71 +1,96 @@
-# building-neighborhood — a house for every project, before any code
+# building-neighborhood
 
 > **A project gets its house before it gets code.** Twelve things, in order, and the repo comes last.
 
-A [Claude Code](https://claude.com/claude-code) skill. Drop it in `~/.claude/skills/` and it loads itself when a new project starts.
+A [Claude Code](https://claude.com/claude-code) skill plus an optional zero-dependency Python checker. Drop `SKILL.md` in `~/.claude/skills/` and it loads itself whenever a new project starts — asking five questions first to see if it is a real project, then building its folder, plan, decisions, agent-facing `CHANGELOG.md`, licence placeholder, and index row before the first line of code.
 
 ---
 
-## 🏘️ What it is for
+## 🖼️ How it works
 
-**A document you have to remember gets skipped at two in the morning. A skill loads.**
+```mermaid
+flowchart LR
+    A["New idea"] --> B{"5 questions:\nis it a project?"}
+    B -- "2 or fewer yes" --> C["Just do the work\n(no house needed)"]
+    B -- "3 or more yes" --> D["Build the 12-item house\n(plan, decisions, CHANGELOG, licence)"]
+    D --> E["Write code\n(repo comes last)"]
+    D -. "optional, 0 AI tokens" .-> F["scripts/check_houses.py\nverifies root files + INDEX.md"]
+    style B fill:#2d6cdf,color:#fff
+    style D fill:#1f883d,color:#fff
+    style F fill:#6e40c9,color:#fff
+```
 
-This one answers a question that keeps costing people days: *where does this thing live, and what does it need before I start writing it?* It makes a project's folder, its plan, its decisions, its CHANGELOG, its licence, its row in your index — **twelve things — and only then the code.**
+An idea passes a 5-question gate; if it is a real project, the skill scaffolds its 12-item house before any code is written, and `scripts/check_houses.py` checks your houses in plain Python without spending AI tokens.
 
-| | |
-|---|---|
-| ✅ **Use it when** | a new project starts, large or small, before the first line of code |
-| 🚫 **Not for** | writing the code itself, or watching what is already running |
+## 😫 The problem
 
-## 🚪 It asks first whether this is a project at all
+A document you have to remember gets skipped at two in the morning. Without a house, a project starts as a folder of guesses: decisions live in old chat logs, the `CHANGELOG.md` goes stale so returning AI sessions trust stale memory, and nobody remembers where the project lives or what is still waiting on a decision.
 
-**Five questions before anything gets built**, because a house for a one-off costs as much as leaving a real project homeless. Three or more yes and it builds; mostly no and it tells you to just do the work.
+On the other side, building a full structure for a one-off script wastes just as much time. That is why the skill asks five questions first — and why the checker runs in pure Python (0 AI tokens) instead of burning a model call just to verify files on disk.
 
-## 💡 Why it works this way
+## ▶️ Install and run it
 
-**No empty rooms.** Every file a project is born with says something true, including "this is not decided yet, and here is who decides." *An empty file reads as handled — the same bug as a program that answers "nothing" when the truth is "I could not look."*
+Tested on Windows with Python 3.12 (standard library only, no third-party packages).
 
-**The CHANGELOG is for agents, not for people.** It is how a returning session learns what changed while it was away. A stale one makes a resumed session trust its own stale memory, which is exactly the thing it exists to prevent.
+1. **Install the skill** — copy `SKILL.md` and `templates/` into your Claude Code skills folder (`~/.claude/skills/building-neighborhood/`).
+2. **Prove the optional checker works on your machine** (runs 6 unit tests in under 0.1s):
 
-**Build for where it is going to run.** If you know you will move machines one day — a different OS, a server, someone else's laptop — write for there now, and mark anything that only works where you are today as a bridge in the CHANGELOG. *A platform-specific piece does not fail loudly after a move. It silently stops existing: nothing runs, nothing errors, and whatever depended on it goes quiet.*
+```bash
+python -m unittest discover -s tests -v
+```
 
-**The repo comes last.** A project that has a plan, decisions and a changelog before it has code is a project someone can pick up. One that got a repo first is a folder of guesses.
+When it passes, the last line prints `OK` (`Ran 6 tests`).
+
+## 🧰 How to use it
+
+**Check all project houses in a folder:**
+
+```bash
+python scripts/check_houses.py path/to/projects
+```
+
+**Also verify every project has a row in your index:**
+
+```bash
+python scripts/check_houses.py path/to/projects --index path/to/INDEX.md
+```
+
+What comes back:
+- Exit `0`: `OK: all project houses pass.`
+- Exit `1`: prints `FINDING: <project>: missing CHANGELOG.md at house root` (or `LICENSE`, `README.md`, or `not listed in INDEX.md`).
+- Exit `2`: prints `ERROR: could not look: ...` to stderr when a folder or index is missing, unreadable, or has invalid UTF-8.
 
 ## 📏 Limits and scope
 
-| | |
+| | Does it? | |
+|---|---|---|
+| Asks whether an idea is a real project first | ✅ | 5-question gate before creating folders |
+| Scaffolds the 12-item house + templates | ✅ | `SKILL.md` + 9 templates in `templates/` |
+| Checks root files and `INDEX.md` rows with 0 AI tokens | ✅ | `scripts/check_houses.py` (Python stdlib only) |
+| Allows empty subfolders for idea-stage projects | ✅ | Does not nag about empty `tests/` or `docs/` |
+| Writes your project code or manages git repos | ❌ | Builds the house only; the repo comes last |
+| Auto-edits your `INDEX.md` or prose | ❌ | Reports drift cleanly; you decide what to update |
+
+## 🏠 Shape it to your own setup
+
+This was built for one layout; yours will be shaped differently. **Edit the placeholders in `SKILL.md` before using it:**
+
+- `<your-projects-folder>`, `<your-notes-folder>`, `<your-loose-folder>`, and `INDEX.md` — set these once to your own directories.
+- `templates/LICENSE` intentionally starts with `NOT LICENSED YET` so you never publish an unlicensed repo by accident — pick your licence before releasing.
+- Twelve items is opinion, not law: take what helps you and drop the rest.
+
+| What is in this repo | Purpose |
 |---|---|
-| 🧱 **It builds structure, not code** | every file is born saying something true, including "this is not decided yet, and here is who decides" |
-| 📂 **You set your own folders** | the skill uses `<your-projects-folder>` and `INDEX.md` placeholders — edit them once to your layout |
-| 🤖 **It is written for an agent to follow** | the CHANGELOG rules in particular are for a returning session, not for a person |
-| 🐧 **It assumes you might move machines** | it asks you to name Windows-only parts as bridges so a migration finds them |
+| `SKILL.md` | The Claude Code skill |
+| `templates/` | Starter files for each piece + guides for agent changelogs, status pages, and public READMEs |
+| `scripts/check_houses.py` | Zero-dependency Python house checker (0 AI tokens) |
+| `tests/test_check_houses.py` | 6 unit tests for `check_houses.py` |
+| `CHANGELOG.md` | Agent-facing changelog for this repo |
 
-## ⚠️ Warnings
+## 🙏 Credits
 
-> 🔴 **EDIT THE PLACEHOLDERS BEFORE YOU USE IT.**
-> `<your-projects-folder>`, `<your-notes-folder>`, `<your-loose-folder>` and `INDEX.md` are yours to set. Until you do, the skill points nowhere.
-
-📄 **It will tell you to write a licence file that says `NOT LICENSED YET`.** That is on purpose — an unlicensed repo is one nobody may legally use. **Pick yours before you publish.**
-
-🏠 **Some of this is opinion, not law.** Twelve files is a lot for a small thing. Take what is useful and drop the rest.
-
-## 📦 What is in here
-
-| | |
-|---|---|
-| `SKILL.md` | the skill |
-| `templates/` | the starting text for each of the twelve, plus three documents on how to write them: a CHANGELOG for agents, a status page for a human, and the public README for a stranger |
-| `scripts/check_houses.py` | optional zero-dependency Python checker (0 AI tokens) that verifies every project house has `README.md`, `CHANGELOG.md`, `LICENSE`, and an `INDEX.md` row |
-| `tests/test_check_houses.py` | unit tests for `check_houses.py` (`python -m unittest discover -s tests`) |
+Built by [alphasyomega](https://github.com/alphasyomega) and Claude. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it. Full list: [CREDITS.md](CREDITS.md).
 
 ## 📄 Licence
 
-**MIT.** Copy it, change it, fold it into your own workflow. It is a checklist, not a cathedral.
-
-## 🙏 Credit
-
-See `CREDITS.md`.
-
----
-
-*With love, for Love.*
+MIT. See [LICENSE](LICENSE).
