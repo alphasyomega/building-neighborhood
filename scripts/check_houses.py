@@ -1,19 +1,32 @@
 #!/usr/bin/env python3
 """Check project houses against the building-neighborhood basics.
 
-Pure Python standard library, zero AI tokens. Checks each project directory for
-required root files (README.md, CHANGELOG.md, LICENSE) and an entry in INDEX.md.
-Empty subfolders are allowed (idea-stage projects keep their rooms ready).
+Pure Python standard library, zero AI tokens. Checks every non-hidden project
+directory for required root files (README.md, CHANGELOG.md, LICENSE) and an
+entry in INDEX.md. Empty subfolders are allowed (idea-stage projects keep
+their rooms ready).
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
+import stat
 import sys
 from pathlib import Path
 
 REQUIRED_FILES = ("README.md", "CHANGELOG.md", "LICENSE")
+
+
+def _index_has_project(index_text: str, name: str) -> bool:
+    """Match project name as a standalone identifier, not inside another word."""
+    variants = {name.lower(), name.lower().replace("-", "_")}
+    for variant in variants:
+        pattern = rf"(?<![a-z0-9_-]){re.escape(variant)}(?![a-z0-9_-])"
+        if re.search(pattern, index_text):
+            return True
+    return False
 
 
 def check_houses(
@@ -23,28 +36,34 @@ def check_houses(
 ) -> tuple[list[str], list[str]]:
     """Return (findings, errors).
 
-    Errors mean the checker could not look (missing folder, unreadable index).
-    Findings mean the checker looked and found something missing.
+    Errors mean the checker could not look (missing folder, permission error,
+    unreadable or invalid-UTF-8 index). Findings mean the checker looked and
+    found something missing.
     """
     errors: list[str] = []
     findings: list[str] = []
 
-    if not projects_dir.exists():
+    try:
+        st = projects_dir.stat()
+    except FileNotFoundError:
         errors.append(f"could not look: projects folder does not exist: {projects_dir}")
         return findings, errors
-    if not projects_dir.is_dir():
+    except OSError as exc:
+        errors.append(f"could not look: cannot access {projects_dir}: {exc}")
+        return findings, errors
+
+    if not stat.S_ISDIR(st.st_mode):
         errors.append(f"could not look: projects path is not a directory: {projects_dir}")
         return findings, errors
 
     index_text: str | None = None
     if index_path is not None:
-        if not index_path.exists():
+        try:
+            index_text = index_path.read_text(encoding="utf-8").lower()
+        except FileNotFoundError:
             errors.append(f"could not look: index file does not exist: {index_path}")
-        else:
-            try:
-                index_text = index_path.read_text(encoding="utf-8").lower()
-            except OSError as exc:
-                errors.append(f"could not look: failed to read index {index_path}: {exc}")
+        except (OSError, UnicodeError) as exc:
+            errors.append(f"could not look: failed to read index {index_path}: {exc}")
 
     try:
         entries = sorted(os.listdir(projects_dir))
@@ -53,21 +72,31 @@ def check_houses(
         return findings, errors
 
     for name in entries:
-        if name.startswith(".") or name.endswith("-public"):
+        if name.startswith("."):
             continue
         house = projects_dir / name
-        if not house.is_dir():
+        try:
+            hst = house.stat()
+        except OSError as exc:
+            errors.append(f"could not look: cannot access {house}: {exc}")
+            continue
+        if not stat.S_ISDIR(hst.st_mode):
             continue
 
         for req in required_files:
-            if not (house / req).is_file():
+            req_path = house / req
+            try:
+                rst = req_path.stat()
+            except FileNotFoundError:
                 findings.append(f"{name}: missing {req} at house root")
+            except OSError as exc:
+                errors.append(f"could not look: cannot access {req_path}: {exc}")
+            else:
+                if not stat.S_ISREG(rst.st_mode):
+                    findings.append(f"{name}: missing {req} at house root")
 
-        if index_text is not None:
-            needle = name.lower()
-            alt = needle.replace("-", "_")
-            if needle not in index_text and alt not in index_text:
-                findings.append(f"{name}: not listed in {index_path.name}")
+        if index_text is not None and not _index_has_project(index_text, name):
+            findings.append(f"{name}: not listed in {index_path.name}")
 
     return findings, errors
 

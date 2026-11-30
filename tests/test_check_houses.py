@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from scripts.check_houses import check_houses, main
 
@@ -39,6 +40,20 @@ class TestCheckHouses(unittest.TestCase):
             self.assertIn("beta: not listed in INDEX.md", findings)
             self.assertEqual(main([str(root / "projects"), "--index", str(index)]), 1)
 
+    def test_index_match_does_not_false_positive_on_substring(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = root / "projects" / "api"
+            house.mkdir(parents=True)
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            index = root / "INDEX.md"
+            index.write_text("| rapid-tool | active |\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects", index)
+            self.assertEqual(errors, [])
+            self.assertIn("api: not listed in INDEX.md", findings)
+
     def test_missing_projects_dir_is_error_not_clean(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             missing = Path(tmp) / "does-not-exist"
@@ -46,6 +61,28 @@ class TestCheckHouses(unittest.TestCase):
             self.assertEqual(findings, [])
             self.assertTrue(errors)
             self.assertEqual(main([str(missing)]), 2)
+
+    def test_invalid_utf8_index_is_error_not_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "projects").mkdir()
+            index = root / "INDEX.md"
+            index.write_bytes(b"\xff\xfe\x00invalid")
+
+            findings, errors = check_houses(root / "projects", index)
+            self.assertEqual(findings, [])
+            self.assertTrue(errors)
+            self.assertEqual(main([str(root / "projects"), "--index", str(index)]), 2)
+
+    def test_unreadable_projects_dir_is_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdir = root / "projects"
+            pdir.mkdir()
+            with mock.patch("scripts.check_houses.os.listdir", side_effect=PermissionError("denied")):
+                findings, errors = check_houses(pdir)
+            self.assertEqual(findings, [])
+            self.assertTrue(errors)
 
 
 if __name__ == "__main__":
