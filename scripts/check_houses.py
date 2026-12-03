@@ -23,7 +23,9 @@ DOC_FILES = {"CHANGELOG.md", "README.md", "LICENSE"}
 STALE_GRACE_SECONDS = 60.0
 
 
-def _newest_work_file(house: Path) -> tuple[Path | None, float, list[str]]:
+def _newest_work_file(
+    house: Path, only_paths: set[Path] | None = None
+) -> tuple[Path | None, float, list[str]]:
     """Return (newest_path, newest_mtime, errors) for non-doc files inside a house."""
     newest_path: Path | None = None
     newest_mtime = 0.0
@@ -40,6 +42,9 @@ def _newest_work_file(house: Path) -> tuple[Path | None, float, list[str]]:
                 continue
             if rel_dir == Path(".") and fname in DOC_FILES:
                 continue
+            relative_path = rel_dir / fname
+            if only_paths is not None and relative_path not in only_paths:
+                continue
             fpath = Path(dirpath) / fname
             try:
                 mtime = fpath.stat().st_mtime
@@ -54,7 +59,7 @@ def _newest_work_file(house: Path) -> tuple[Path | None, float, list[str]]:
 
 def _newest_committed_work_file(
     house: Path,
-) -> tuple[Path | None, float | None, float | None, str | None]:
+) -> tuple[Path | None, float | None, float | None, str | None, set[Path], str | None]:
     """Return commit times for CHANGELOG.md and the newest tracked work file."""
     def has_git_directory() -> bool:
         return any((parent / ".git").exists() for parent in (house, *house.parents))
@@ -73,24 +78,31 @@ def _newest_committed_work_file(
         repository = run_git(["rev-parse", "--is-inside-work-tree"])
     except OSError as exc:
         error = f"could not run git: {exc}" if has_git_directory() else None
-        return None, None, None, error
+        return None, None, None, None, set(), error
     if repository.stdout.strip() != "true":
         error = "git could not identify the repository" if has_git_directory() else None
-        return None, None, None, error
+        return None, None, None, None, set(), error
     if repository.returncode != 0:
-        return None, None, None, None
+        return None, None, None, None, set(), None
 
     listed = run_git(["ls-files", "-z"])
     if listed.returncode != 0:
-        return None, None, None, listed.stderr.strip() or "git ls-files failed"
+        return None, None, None, None, set(), listed.stderr.strip() or "git ls-files failed"
     status = run_git(["status", "--porcelain", "--untracked-files=all"])
     if status.returncode != 0:
-        return None, None, None, status.stderr.strip() or "git status failed"
-    if status.stdout:
-        return None, None, None, None
+        return None, None, None, None, set(), status.stderr.strip() or "git status failed"
+    untracked_paths: set[Path] = set()
+    modified_paths: set[Path] = set()
+    for line in status.stdout.splitlines():
+        state = line[:2]
+        path = Path(line[3:])
+        if state == "??":
+            untracked_paths.add(path)
+        else:
+            modified_paths.add(path)
     tracked_files = [Path(path) for path in listed.stdout.split("\0") if path]
     if Path("CHANGELOG.md") not in tracked_files:
-        return None, None, None, None
+        return None, None, None, None, untracked_paths, None
 
     work_files = [
         path
@@ -98,7 +110,7 @@ def _newest_committed_work_file(
         if not (path.parent == Path(".") and path.name in DOC_FILES)
     ]
     if not work_files:
-        return None, None, None, None
+        return None, None, None, None, untracked_paths, None
 
     def last_commit(path: Path) -> tuple[float | None, str | None]:
         result = run_git(["log", "-1", "--format=%ct", "--", path.as_posix()])
@@ -114,18 +126,33 @@ def _newest_committed_work_file(
 
     changelog_time, error = last_commit(Path("CHANGELOG.md"))
     if error is not None or changelog_time is None:
-        return None, None, None, error
+        return None, None, None, None, untracked_paths, error
+    if Path("CHANGELOG.md") in modified_paths:
+        try:
+            changelog_time = (house / "CHANGELOG.md").stat().st_mtime
+        except OSError as exc:
+            return None, None, None, None, untracked_paths, f"cannot stat CHANGELOG.md: {exc}"
 
     newest_path: Path | None = None
     newest_time: float | None = None
+    comparison = "commit times"
     for path in work_files:
         timestamp, error = last_commit(path)
         if error is not None:
-            return None, None, None, error
+            return None, None, None, None, untracked_paths, error
+        if path in modified_paths:
+            try:
+                timestamp = (house / path).stat().st_mtime
+            except OSError as exc:
+                return None, None, None, None, untracked_paths, f"cannot stat {path}: {exc}"
+            path_comparison = "a working-tree change with commit times"
+        else:
+            path_comparison = "commit times"
         if timestamp is not None and (newest_time is None or timestamp > newest_time):
             newest_path = path
             newest_time = timestamp
-    return newest_path, newest_time, changelog_time, None
+            comparison = path_comparison
+    return newest_path, newest_time, changelog_time, comparison, untracked_paths, None
 
 
 def _index_has_project(index_text: str, name: str) -> bool:
@@ -208,7 +235,7 @@ def check_houses(
                     changelog_mtime = rst.st_mtime
 
         if changelog_mtime is not None:
-            committed_path, committed_time, changelog_commit_time, git_error = (
+            committed_path, committed_time, changelog_commit_time, comparison, untracked_paths, git_error = (
                 _newest_committed_work_file(house)
             )
             if git_error is not None:
@@ -217,11 +244,20 @@ def check_houses(
             if committed_path is not None and committed_time is not None and changelog_commit_time is not None:
                 if committed_time > changelog_commit_time:
                     findings.append(
-                        f"{name}: {committed_path.as_posix()} is newer than CHANGELOG.md by commit times — "
+                        f"{name}: {committed_path.as_posix()} is newer than CHANGELOG.md by {comparison} — "
                         "update docs before closing"
                     )
-            else:
+            if committed_path is None:
                 newest_path, newest_mtime, walk_errors = _newest_work_file(house)
+                errors.extend(walk_errors)
+                if newest_path is not None and newest_mtime > changelog_mtime + STALE_GRACE_SECONDS:
+                    rel = newest_path.relative_to(house).as_posix()
+                    findings.append(
+                        f"{name}: {rel} is newer than CHANGELOG.md by modification times — "
+                        "update docs before closing"
+                    )
+            elif untracked_paths:
+                newest_path, newest_mtime, walk_errors = _newest_work_file(house, untracked_paths)
                 errors.extend(walk_errors)
                 if newest_path is not None and newest_mtime > changelog_mtime + STALE_GRACE_SECONDS:
                     rel = newest_path.relative_to(house).as_posix()

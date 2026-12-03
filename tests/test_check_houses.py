@@ -174,6 +174,75 @@ class TestCheckHouses(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(findings, [])
 
+    def test_untracked_file_does_not_hide_stale_commit_times(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "theta")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "app.py").write_text("print('hi')\n", encoding="utf-8")
+            self._git(house, "add", "app.py")
+            self._git(house, "commit", "-m", "add app", timestamp="2020-01-02T00:00:00+0000")
+            (house / "scratch.txt").write_text("local\n", encoding="utf-8")
+            same_time = time.time()
+            for path in house.iterdir():
+                if path.is_file():
+                    os.utime(path, (same_time, same_time))
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("theta: app.py is newer than CHANGELOG.md by commit times" in f for f in findings),
+                findings,
+            )
+
+    def test_modified_tracked_file_uses_working_tree_time(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "iota")
+            for fname in ("README.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            (house / "app.py").write_text("print('first')\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
+            self._git(house, "add", "CHANGELOG.md")
+            self._git(house, "commit", "-m", "add changelog", timestamp="2020-01-02T00:00:00+0000")
+            (house / "app.py").write_text("print('changed')\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any(
+                    "iota: app.py is newer than CHANGELOG.md by a working-tree change with commit times"
+                    in finding
+                    for finding in findings
+                ),
+                findings,
+            )
+
+    def test_modified_changelog_counts_as_fresh(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "kappa")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "app.py").write_text("print('hi')\n", encoding="utf-8")
+            self._git(house, "add", "app.py")
+            self._git(house, "commit", "-m", "add app", timestamp="2020-01-02T00:00:00+0000")
+            (house / "CHANGELOG.md").write_text("# Changelog\n\nUpdated\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertEqual(findings, [])
+
     def test_untracked_git_house_uses_modification_times(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
