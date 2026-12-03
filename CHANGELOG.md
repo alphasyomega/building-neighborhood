@@ -54,6 +54,14 @@ code was touched, and the worst was a false negative in the most common layout.
   the program does, and the table states that git is used where it is there and
   not required where it is not.
 - `tests/test_check_houses.py`: 19 tests to 25.
+- `README.md`, `templates/PUBLIC_README.md`: both Mermaid diagrams rendered cut
+  on GitHub. A line break inside a node was written as a backslash-n, which
+  GitHub renders literally or clips the label at, and the long labels in a
+  left-to-right flowchart pushed the drawing past the column width. Breaks are
+  `<br/>` now, labels are under forty characters, and both charts run top-down.
+  The rule is in `templates/HOW_TO_WRITE_THE_PUBLIC_README.md`, where it is read
+  before a diagram gets drawn: **correct Mermaid syntax can still render cut, and
+  nothing in the file says so - the rendered page has to be opened and looked at.**
 
 files:
 - `scripts/check_houses.py`

@@ -47,6 +47,24 @@ diagrams by itself — plain text in the file, a real picture on the page, nothi
 to host. Put one line underneath saying the same thing in words, for whoever
 reads with pictures off.
 
+🔴 **A line break inside a node is `<br/>`, never a backslash-n.** GitHub renders
+the backslash form literally or clips the label at it, so the picture arrives cut
+— and it looks right in the file, which is why it survives review.
+
+```
+A["Two lines<br/>in one node"]
+```
+
+🔴 **Keep every label under about forty characters, and prefer `flowchart TD`
+over `LR` once there are more than three nodes.** A long label stretches the
+whole diagram sideways, and GitHub clips what runs past the column width instead
+of wrapping it. Break the text with `<br/>` and let the drawing grow downward,
+where the page has room.
+
+**Open the rendered page and look at the diagram** before calling it done. A
+Mermaid block with correct syntax can still render cut, and nothing in the file
+says so.
+
 🔴 **Colour lives in the drawings, not in the text.** GitHub strips styling from
 a README: **a word cannot be made red.** What can carry colour is a diagram, an
 image, or a badge.

@@ -9,12 +9,12 @@ An agent skill (works in **Claude Code, Antigravity, Codex, Cursor, Grok**, or a
 ## 🖼️ How it works
 
 ```mermaid
-flowchart LR
-    A["New idea"] --> B{"5 questions:\nis it a project?"}
-    B -- "2 or fewer yes" --> C["Just do the work\n(no house needed)"]
-    B -- "3 or more yes" --> D["Build the 12-item house\n(plan, decisions, CHANGELOG, licence)"]
-    D --> E["Write code\n(repo comes last)"]
-    D -. "optional, 0 AI tokens" .-> F["scripts/check_houses.py\nverifies root files + INDEX.md"]
+flowchart TD
+    A["New idea"] --> B{"5 questions:<br/>is it a project?"}
+    B -- "2 or fewer yes" --> C["Just do the work"]
+    B -- "3 or more yes" --> D["Build the<br/>12-item house"]
+    D --> E["Write code<br/>repo comes last"]
+    D -. "optional<br/>0 tokens" .-> F["check_houses.py"]
     style B fill:#2d6cdf,color:#fff
     style D fill:#1f883d,color:#fff
     style F fill:#6e40c9,color:#fff
@@ -44,11 +44,11 @@ When it passes, the last line prints `OK` (`Ran 25 tests`).
 ## 🧰 How to use it
 
 ```mermaid
-flowchart LR
-    P["projects/ folder\n+ optional INDEX.md"] --> S["scripts/check_houses.py\n(Python stdlib, 0 AI tokens)"]
-    S -- "all good" --> E0["Exit 0\nOK"]
-    S -- "missing or empty file / no row / placeholder licence / stale docs" --> E1["Exit 1\nFINDING"]
-    S -- "could not look: unreadable, bad UTF-8, or git cannot answer" --> E2["Exit 2\nERROR"]
+flowchart TD
+    P["projects/ folder<br/>+ INDEX.md"] --> S["check_houses.py<br/>0 AI tokens"]
+    S -- "all good" --> E0["Exit 0<br/>OK"]
+    S -- "missing file<br/>empty file<br/>no index row<br/>stale docs" --> E1["Exit 1<br/>FINDING"]
+    S -- "unreadable<br/>or git<br/>cannot answer" --> E2["Exit 2<br/>ERROR"]
     style S fill:#6e40c9,color:#fff
     style E0 fill:#1f883d,color:#fff
     style E1 fill:#bf8700,color:#fff

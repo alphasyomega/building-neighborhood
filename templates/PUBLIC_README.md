@@ -28,9 +28,9 @@ here should be able to tell someone else what this is.>
 itself -- no images to host, and the colours live here:>
 
 ```mermaid
-flowchart LR
-    A[<what goes in>] --> B[<the thing this repo is>]
-    B --> C[<what comes out>]
+flowchart TD
+    A["<what goes in>"] --> B["<the thing<br/>this repo is>"]
+    B --> C["<what comes out>"]
     style B fill:#2d6cdf,color:#fff
 ```
 
