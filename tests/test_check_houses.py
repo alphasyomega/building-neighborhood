@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 import time
 import unittest
@@ -9,6 +10,29 @@ from scripts.check_houses import check_houses, main
 
 
 class TestCheckHouses(unittest.TestCase):
+    def _git(self, house: Path, *args: str, timestamp: str | None = None) -> None:
+        environment = os.environ.copy()
+        if timestamp is not None:
+            environment["GIT_AUTHOR_DATE"] = timestamp
+            environment["GIT_COMMITTER_DATE"] = timestamp
+        subprocess.run(
+            ["git", *args],
+            cwd=house,
+            check=True,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=environment,
+        )
+
+    def _git_house(self, root: Path, name: str) -> Path:
+        house = root / "projects" / name
+        house.mkdir(parents=True)
+        self._git(house, "init")
+        self._git(house, "config", "user.name", "Test User")
+        self._git(house, "config", "user.email", "test@example.com")
+        return house
+
     def test_clean_house_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -101,7 +125,93 @@ class TestCheckHouses(unittest.TestCase):
             findings, errors = check_houses(root / "projects")
             self.assertEqual(errors, [])
             self.assertTrue(
-                any("gamma: scripts/app.py is newer than CHANGELOG.md" in f for f in findings),
+                any(
+                    "gamma: scripts/app.py is newer than CHANGELOG.md by modification times" in f
+                    for f in findings
+                ),
+                findings,
+            )
+
+    def test_newer_committed_work_file_flags_stale_changelog(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "delta")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "app.py").write_text("print('hi')\n", encoding="utf-8")
+            self._git(house, "add", "app.py")
+            self._git(house, "commit", "-m", "add app", timestamp="2020-01-02T00:00:00+0000")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("delta: app.py is newer than CHANGELOG.md by commit times" in f for f in findings),
+                findings,
+            )
+
+    def test_newer_changelog_commit_is_clean_with_matching_mtimes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "epsilon")
+            for fname in ("README.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            (house / "app.py").write_text("print('hi')\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "CHANGELOG.md").write_text("# Changelog\n", encoding="utf-8")
+            self._git(house, "add", "CHANGELOG.md")
+            self._git(house, "commit", "-m", "add changelog", timestamp="2020-01-02T00:00:00+0000")
+            same_time = time.time()
+            for path in house.iterdir():
+                if path.is_file():
+                    os.utime(path, (same_time, same_time))
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertEqual(findings, [])
+
+    def test_untracked_git_house_uses_modification_times(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "zeta")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            work = house / "app.py"
+            work.write_text("print('hi')\n", encoding="utf-8")
+            old = time.time() - 3600
+            os.utime(house / "CHANGELOG.md", (old, old))
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("zeta: app.py is newer than CHANGELOG.md by modification times" in f for f in findings),
+                findings,
+            )
+
+    def test_git_failure_reports_error_and_uses_modification_times(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "eta")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            work = house / "app.py"
+            work.write_text("print('hi')\n", encoding="utf-8")
+            old = time.time() - 3600
+            os.utime(house / "CHANGELOG.md", (old, old))
+
+            with mock.patch(
+                "scripts.check_houses.subprocess.run", side_effect=FileNotFoundError("git missing")
+            ):
+                findings, errors = check_houses(root / "projects")
+
+            self.assertTrue(any("could not look at commit times for eta" in error for error in errors))
+            self.assertTrue(
+                any("eta: app.py is newer than CHANGELOG.md by modification times" in f for f in findings),
                 findings,
             )
 

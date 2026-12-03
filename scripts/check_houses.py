@@ -13,6 +13,7 @@ import argparse
 import os
 import re
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -49,6 +50,82 @@ def _newest_work_file(house: Path) -> tuple[Path | None, float, list[str]]:
                 newest_mtime = mtime
                 newest_path = fpath
     return newest_path, newest_mtime, errors
+
+
+def _newest_committed_work_file(
+    house: Path,
+) -> tuple[Path | None, float | None, float | None, str | None]:
+    """Return commit times for CHANGELOG.md and the newest tracked work file."""
+    def has_git_directory() -> bool:
+        return any((parent / ".git").exists() for parent in (house, *house.parents))
+
+    def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["git", *args],
+            cwd=house,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    try:
+        repository = run_git(["rev-parse", "--is-inside-work-tree"])
+    except OSError as exc:
+        error = f"could not run git: {exc}" if has_git_directory() else None
+        return None, None, None, error
+    if repository.stdout.strip() != "true":
+        error = "git could not identify the repository" if has_git_directory() else None
+        return None, None, None, error
+    if repository.returncode != 0:
+        return None, None, None, None
+
+    listed = run_git(["ls-files", "-z"])
+    if listed.returncode != 0:
+        return None, None, None, listed.stderr.strip() or "git ls-files failed"
+    status = run_git(["status", "--porcelain", "--untracked-files=all"])
+    if status.returncode != 0:
+        return None, None, None, status.stderr.strip() or "git status failed"
+    if status.stdout:
+        return None, None, None, None
+    tracked_files = [Path(path) for path in listed.stdout.split("\0") if path]
+    if Path("CHANGELOG.md") not in tracked_files:
+        return None, None, None, None
+
+    work_files = [
+        path
+        for path in tracked_files
+        if not (path.parent == Path(".") and path.name in DOC_FILES)
+    ]
+    if not work_files:
+        return None, None, None, None
+
+    def last_commit(path: Path) -> tuple[float | None, str | None]:
+        result = run_git(["log", "-1", "--format=%ct", "--", path.as_posix()])
+        if result.returncode != 0:
+            return None, result.stderr.strip() or f"git log failed for {path.as_posix()}"
+        timestamp = result.stdout.strip()
+        if not timestamp:
+            return None, None
+        try:
+            return float(timestamp), None
+        except ValueError:
+            return None, f"git returned an invalid commit time for {path.as_posix()}"
+
+    changelog_time, error = last_commit(Path("CHANGELOG.md"))
+    if error is not None or changelog_time is None:
+        return None, None, None, error
+
+    newest_path: Path | None = None
+    newest_time: float | None = None
+    for path in work_files:
+        timestamp, error = last_commit(path)
+        if error is not None:
+            return None, None, None, error
+        if timestamp is not None and (newest_time is None or timestamp > newest_time):
+            newest_path = path
+            newest_time = timestamp
+    return newest_path, newest_time, changelog_time, None
 
 
 def _index_has_project(index_text: str, name: str) -> bool:
@@ -131,13 +208,27 @@ def check_houses(
                     changelog_mtime = rst.st_mtime
 
         if changelog_mtime is not None:
-            newest_path, newest_mtime, walk_errors = _newest_work_file(house)
-            errors.extend(walk_errors)
-            if newest_path is not None and newest_mtime > changelog_mtime + STALE_GRACE_SECONDS:
-                rel = newest_path.relative_to(house).as_posix()
-                findings.append(
-                    f"{name}: {rel} is newer than CHANGELOG.md — update docs before closing"
-                )
+            committed_path, committed_time, changelog_commit_time, git_error = (
+                _newest_committed_work_file(house)
+            )
+            if git_error is not None:
+                errors.append(f"could not look at commit times for {name}: {git_error}")
+
+            if committed_path is not None and committed_time is not None and changelog_commit_time is not None:
+                if committed_time > changelog_commit_time:
+                    findings.append(
+                        f"{name}: {committed_path.as_posix()} is newer than CHANGELOG.md by commit times — "
+                        "update docs before closing"
+                    )
+            else:
+                newest_path, newest_mtime, walk_errors = _newest_work_file(house)
+                errors.extend(walk_errors)
+                if newest_path is not None and newest_mtime > changelog_mtime + STALE_GRACE_SECONDS:
+                    rel = newest_path.relative_to(house).as_posix()
+                    findings.append(
+                        f"{name}: {rel} is newer than CHANGELOG.md by modification times — "
+                        "update docs before closing"
+                    )
 
         if index_text is not None and not _index_has_project(index_text, name):
             findings.append(f"{name}: not listed in {index_path.name}")
