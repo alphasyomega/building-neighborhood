@@ -28,12 +28,12 @@ questions got a no, and the one-line name from question 5, in the owner's own
 words, with the date:
 
 ```
-# 2026-12-03 — building-neighborhood gets a house
+# 2026-01-15 — csv-importer gets a house
 
 Gate: 4 of 5 yes. No on 2 — no decisions in it yet.
-In one line: it builds a project's house so the next session
-finds the map instead of guessing.
-— Nani
+In one line: it imports the monthly CSVs so the numbers
+stop being retyped by hand.
+— <owner>
 ```
 
 **A later session can then see why the house was built, instead of finding a

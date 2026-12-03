@@ -72,5 +72,5 @@ an empty section is an empty room.
 brand. **It never changes for the life of the page.**
 
 **Republish the same file path to update it.** Keep its URL; it goes in
-`INDEX.md`, in the project's README, and in the map table in
-`~/.claude/CLAUDE.md`.
+`INDEX.md`, in the project's README, and wherever your agent reads its standing
+instructions from.

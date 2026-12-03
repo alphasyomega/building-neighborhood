@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 REQUIRED_FILES = ("README.md", "CHANGELOG.md", "LICENSE")
-SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", "runs", ".takano-ordenes"}
+SKIP_DIRS = {"__pycache__", "node_modules", ".venv", "venv", "runs"}
 DOC_FILES = {"CHANGELOG.md", "README.md", "LICENSE"}
 STALE_GRACE_SECONDS = 60.0
 
