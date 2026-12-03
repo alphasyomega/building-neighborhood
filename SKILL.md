@@ -21,6 +21,25 @@ description: Builds the house for a new project before any code is written — f
 
 **Three or more yes: build the house.** Mostly no: do the work and write one line in `<your-loose-folder>/`. If a small thing grows into a project later, give it its house *then*.
 
+**Write the gate's answers down as the house's first decision.** The gate is the
+reason the house exists, and once the folder is built nothing records what was
+asked. Before anything else, put one file in `decisions/` — the yes count, which
+questions got a no, and the one-line name from question 5, in the owner's own
+words, with the date:
+
+```
+# 2026-12-03 — building-neighborhood gets a house
+
+Gate: 4 of 5 yes. No on 2 — no decisions in it yet.
+In one line: it builds a project's house so the next session
+finds the map instead of guessing.
+— Nani
+```
+
+**A later session can then see why the house was built, instead of finding a
+folder and trusting it.** If the gate came out mostly no, that line goes in the
+loose folder's README instead, and no house is built.
+
 ## The checks before building
 
 1. **Does the problem exist?** Look at the disk and count. Do not deduce.
