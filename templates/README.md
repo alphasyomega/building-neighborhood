@@ -1,4 +1,4 @@
-# <nombre>
+# <name>
 
 **What it is:** <one or two lines, plain>
 
@@ -24,7 +24,7 @@ no code was taken>
 | `scripts/` | the code |
 | `tests/` | the proof |
 | `docs/` | measurements, findings, reviews |
-| `decisiones/` | what the owner decided, in their own words, the date |
+| `decisions/` | what the owner decided, in their own words, the date |
 
 **Tests:** <a real test command, or in plain words: no tests yet>
 

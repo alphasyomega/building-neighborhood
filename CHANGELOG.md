@@ -2,6 +2,83 @@
 
 Newest on top. Written for returning agents, not as marketing notes.
 
+## 2026-12-03 (second round) — A whole-repository review before pushing
+
+The five commits of the first round were held back and the whole repository was
+sent to Gemini 4 Neon (Medium) to read and run — not only the diff. Eleven
+findings came back; five of the six about git were reproduced by hand before any
+code was touched, and the worst was a false negative in the most common layout.
+
+- `scripts/check_houses.py`: **a project living as a subfolder of a larger
+  repository had every working-tree change invisible.** `git ls-files` answers
+  relative to the project and `git status` relative to the repository root, so
+  the two sets never matched. Measured: such a project with its `CHANGELOG.md`
+  committed last and a modified uncommitted source file reported
+  `OK: all project houses pass`; the same project as its own repository reported
+  the finding. Paths are now brought into one frame with `rev-parse
+  --show-prefix`.
+- `scripts/check_houses.py`: a tracked file deleted from the working tree was
+  stat'ed and aborted the whole house with exit 2. Its time now comes from its
+  last commit.
+- `scripts/check_houses.py`: a repository with files staged and no commit yet
+  exited 2 — **the state of every project this skill has just built.** It now
+  falls back to modification times with no error.
+- `scripts/check_houses.py`: status output is read NUL-separated, so a path
+  holding a non-ASCII character matches its file on disk instead of arriving
+  quoted and escaped; rename records take their destination.
+- `scripts/check_houses.py`: a failing `rev-parse` inside a git directory
+  reported "no remote", turning "could not look" into "the placeholder licence is
+  fine". Both git helpers report it as an error now.
+- `scripts/check_houses.py`: git's output is decoded with replacement, so a
+  localized message in another encoding cannot stop the checker.
+- **Private names taken out of the public files:** the example gate decision was
+  signed with the owner's real first name, `.gitignore` and `SKIP_DIRS` named a
+  private workflow's leftovers, and a template pointed at one particular agent's
+  instructions file. The `SKIP_DIRS` entry was redundant anyway — the walk
+  already skips every name starting with a dot.
+- `README.md`: said 6 tests in under 0.1s; there are 25 taking about 20s, because
+  several build real git repositories. The exit-1 and exit-2 sections now list
+  every finding and error this version prints, and a paragraph says what git is
+  used for and that it is not required.
+- `SKILL.md`: the checker is called by a path placeholder, because an agent runs
+  from a project's folder and `scripts/check_houses.py` resolves to nothing
+  there.
+- `templates/`: `decisiones/` renamed to `decisions/` in two guides, so a reader
+  following `SKILL.md` and a reader following a template build the same folder;
+  `<nombre>` to `<name>`; and the status page's fifth heading matches its guide.
+- `CREDITS.md`, `README.md`: Chadrien Solance and Gemini 4 Neon credited for the
+  ideas named above.
+- `tests/test_check_houses.py`: 19 tests to 25.
+
+files:
+- `scripts/check_houses.py`
+- `tests/test_check_houses.py`
+- `SKILL.md`
+- `README.md`
+- `CREDITS.md`
+- `CHANGELOG.md`
+- `.gitignore`
+- `templates/HOW_TO_WRITE_THE_CHANGELOG.md`
+- `templates/HOW_TO_WRITE_THE_STATUS_PAGE.md`
+- `templates/README.md`
+- `templates/plan.md`
+- `templates/artifact.html`
+
+VERIFIED BY HAND (Windows, Python 3.12):
+- 25 tests green.
+- The subfolder, deleted-file and no-commits cases each give the opposite answer
+  to before the fix.
+- A tracked file named with a tilde is seen as a working-tree change.
+- A fresh clone of this repository is still measured by commit times.
+- With the prefix fix removed, the subfolder test goes red, then passes again
+  once it is back.
+- A grep for every private name in this house comes back with nothing outside
+  `.git`.
+
+OPEN:
+- Run on Windows only. Linux is next for this machine; macOS nobody here owns,
+  so the code is written to run there and nobody has seen it do so.
+
 ## 2026-12-03 — Harden the checker after an outside review
 
 Three hardening ideas came from Chadrien Solance (House of Solance) reading the

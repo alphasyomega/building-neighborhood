@@ -19,7 +19,7 @@ project, and stop it from re-opening something already settled.
 
 - **Newest on top.** A reader stops when it has enough.
 - **Name files by path.** Not "the runner" -- `scripts/code_mode.py`.
-- **One line per change.** The reasoning lives in `decisiones/`.
+- **One line per change.** The reasoning lives in `decisions/`.
 - **Write what happened, not what was intended.** "Added X" only if X is on disk.
 - **CLOSED entries are permanent.** They are the standing version of "do not
   re-open this" -- written once here instead of retyped into every work order.

@@ -101,8 +101,10 @@ Build in this order. Each one is checked off out loud. **Read the matching file 
 | `INDEX.md` | the row still describes the project |
 | platform bridges | anything that only works on your current OS is written in the CHANGELOG as `OPEN:` |
 
-**Run the checker before closing** (0 AI tokens, Python stdlib only — hook it to `SessionEnd`, not every edit):
+**Run the checker before closing** (0 AI tokens, Python stdlib only — hook it to `SessionEnd`, not every edit). Give it the full path where `check_houses.py` lives, because the working folder is a project's, not this skill's:
 
 ```bash
-python scripts/check_houses.py <your-projects-folder> --index <your-projects-folder>/INDEX.md
+python <path-to-check_houses.py> <your-projects-folder> --index <your-projects-folder>/INDEX.md
 ```
+
+Set `<path-to-check_houses.py>` once, to wherever you copied the script when you installed this skill — e.g. `~/.claude/skills/building-neighborhood/scripts/check_houses.py`.

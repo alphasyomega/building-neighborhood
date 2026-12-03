@@ -1,4 +1,4 @@
-# Plan -- <nombre>
+# Plan -- <name>
 
 **What done looks like:** <how we know it is finished. Concrete>
 

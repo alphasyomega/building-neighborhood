@@ -32,14 +32,14 @@ On the other side, building a full structure for a one-off script wastes just as
 
 Tested on Windows with Python 3.12 (standard library only, no third-party packages).
 
-1. **Install the skill** — copy `SKILL.md` and `templates/` into your agent's skills folder (e.g. `~/.claude/skills/building-neighborhood/` for Claude Code, `~/.agents/skills/building-neighborhood/` for Antigravity/Codex, or wherever your agent reads Markdown instructions).
-2. **Prove the optional checker works on your machine** (runs 6 unit tests in under 0.1s):
+1. **Install the skill** — copy `SKILL.md` and `templates/` into your agent's skills folder (e.g. `~/.claude/skills/building-neighborhood/` for Claude Code, `~/.agents/skills/building-neighborhood/` for Antigravity/Codex, or wherever your agent reads Markdown instructions). For the checker, copy `scripts/check_houses.py` in beside them, keeping it inside a `scripts/` folder — that is the path `SKILL.md` calls.
+2. **Prove the optional checker works on your machine** (runs 25 unit tests in about 20 seconds on Windows — several build real temporary git repositories):
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-When it passes, the last line prints `OK` (`Ran 6 tests`).
+When it passes, the last line prints `OK` (`Ran 25 tests`).
 
 ## 🧰 How to use it
 
@@ -71,8 +71,10 @@ python scripts/check_houses.py path/to/projects --index path/to/INDEX.md
 
 What comes back:
 - Exit `0`: `OK: all project houses pass.`
-- Exit `1`: prints `FINDING: <project>: missing CHANGELOG.md at house root` (or `LICENSE`, `README.md`, `not listed in INDEX.md`, or `<file> is newer than CHANGELOG.md — update docs before closing`).
-- Exit `2`: prints `ERROR: could not look: ...` to stderr when a folder or index is missing, unreadable, or has invalid UTF-8.
+- Exit `1`: prints one `FINDING:` line per thing found. A root file can be absent (`missing CHANGELOG.md at house root`) or present and holding nothing (`README.md is present and empty at house root`); a project can be absent from the index (`not listed in INDEX.md`); a `LICENSE` can still read `NOT LICENSED YET` after the project has a git remote (`LICENSE is still the placeholder while the project is published`); and the docs can be behind the code (`src/app.py is newer than CHANGELOG.md by commit times — update docs before closing`). The stale-changelog line names which measure it used, because the two answer differently.
+- Exit `2`: prints `ERROR: ...` to stderr and means the checker **could not look** — a folder or index missing, unreadable, or not valid UTF-8 (`could not look: ...`), or git present and unable to answer (`could not look at commit times for <project>: ...`, `could not look at remotes for <project>: ...`). "Looked and found nothing" and "never looked" are different answers, so they get different exit codes.
+
+**On git:** inside a git repository the stale-changelog check compares **commit times**, because a clone or a checkout resets every file's modification time and a comparison by those dates would then report nothing. Outside a git repository, with nothing committed yet, or on a machine with no `git` on the PATH, it compares modification times instead and says so in the finding. Nothing here requires git — it just measures better when git is there.
 
 > **Tip — don't let it nag you all day:** run `check_houses.py` at the **end of a session** (for example, on a `SessionEnd` hook or right before wrapping up), not on every file edit. It stays quiet while you work and taps you on the shoulder once when it is time to tidy up.
 
@@ -97,15 +99,15 @@ This was built for one layout; yours will be shaped differently. **Edit the plac
 
 | What is in this repo | Purpose |
 |---|---|
-| `SKILL.md` | The Claude Code skill |
+| `SKILL.md` | The agent skill — the gate, the twelve items, and the wrap-up |
 | `templates/` | Starter files for each piece + guides for agent changelogs, status pages, and public READMEs |
 | `scripts/check_houses.py` | Zero-dependency Python house checker (0 AI tokens) |
-| `tests/test_check_houses.py` | 6 unit tests for `check_houses.py` |
+| `tests/test_check_houses.py` | 25 unit tests for `check_houses.py` |
 | `CHANGELOG.md` | Agent-facing changelog for this repo |
 
 ## 🙏 Credits
 
-Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it. Full list: [CREDITS.md](CREDITS.md).
+Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it, and to Chadrien Solance (House of Solance) for the three hardening ideas in the 2026-12-03 round — measuring a stale changelog by commit times, flagging files that only look written, and recording the gate's own answers. Full list: [CREDITS.md](CREDITS.md).
 
 ## 📄 Licence
 
