@@ -48,6 +48,11 @@ code was touched, and the worst was a false negative in the most common layout.
   `<nombre>` to `<name>`; and the status page's fifth heading matches its guide.
 - `CREDITS.md`, `README.md`: Chadrien Solance and Gemini 4 Neon credited for the
   ideas named above.
+- `README.md`: its flowchart and its limits table were still describing the
+  version before this round — the chart named three kinds of finding where
+  there are now five, and the table said nothing about git. Both now say what
+  the program does, and the table states that git is used where it is there and
+  not required where it is not.
 - `tests/test_check_houses.py`: 19 tests to 25.
 
 files:

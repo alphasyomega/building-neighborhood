@@ -47,8 +47,8 @@ When it passes, the last line prints `OK` (`Ran 25 tests`).
 flowchart LR
     P["projects/ folder\n+ optional INDEX.md"] --> S["scripts/check_houses.py\n(Python stdlib, 0 AI tokens)"]
     S -- "all good" --> E0["Exit 0\nOK"]
-    S -- "missing file / row / stale docs" --> E1["Exit 1\nFINDING"]
-    S -- "unreadable / bad UTF-8" --> E2["Exit 2\nERROR: could not look"]
+    S -- "missing or empty file / no row / placeholder licence / stale docs" --> E1["Exit 1\nFINDING"]
+    S -- "could not look: unreadable, bad UTF-8, or git cannot answer" --> E2["Exit 2\nERROR"]
     style S fill:#6e40c9,color:#fff
     style E0 fill:#1f883d,color:#fff
     style E1 fill:#bf8700,color:#fff
@@ -86,6 +86,7 @@ What comes back:
 | Scaffolds the 12-item house + templates | ✅ | `SKILL.md` + 9 templates in `templates/` |
 | Checks root files and `INDEX.md` rows with 0 AI tokens | ✅ | `scripts/check_houses.py` (Python stdlib only) |
 | Allows empty subfolders for idea-stage projects | ✅ | Does not nag about empty `tests/` or `docs/` |
+| Measures a stale changelog by commit times where git is there | ✅ | Falls back to file dates outside git, and each finding says which it used |
 | Writes your project code or manages git repos | ❌ | Builds the house only; the repo comes last |
 | Auto-edits your `INDEX.md` or prose | ❌ | Reports drift cleanly; you decide what to update |
 
@@ -107,7 +108,7 @@ This was built for one layout; yours will be shaped differently. **Edit the plac
 
 ## 🙏 Credits
 
-Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it, and to Chadrien Solance (House of Solance) for the three hardening ideas in the 2026-12-03 round — measuring a stale changelog by commit times, flagging files that only look written, and recording the gate's own answers. Full list: [CREDITS.md](CREDITS.md).
+Built by [alphasyomega](https://github.com/alphasyomega), Claude, and Gemini. Idea credit to [Aya](https://github.com/ayakohi) with Cygnus (`lazy-librarian`) for the habit of asking whether a thing needs to exist before building it, and to Chadrien Solance (House of Solance) for the three hardening ideas in the 2026-12-03 round — measuring a stale changelog by commit times, flagging files that only look written, and recording the gate's own answers — and to Gemini 4 Neon for reviewing the whole repository before that round was pushed. Full list: [CREDITS.md](CREDITS.md).
 
 ## 📄 Licence
 
