@@ -57,6 +57,17 @@ def _newest_work_file(
     return newest_path, newest_mtime, errors
 
 
+def _run_git(house: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=house,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+    )
+
+
 def _newest_committed_work_file(
     house: Path,
 ) -> tuple[Path | None, float | None, float | None, str | None, set[Path], str | None]:
@@ -64,18 +75,8 @@ def _newest_committed_work_file(
     def has_git_directory() -> bool:
         return any((parent / ".git").exists() for parent in (house, *house.parents))
 
-    def run_git(args: list[str]) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(
-            ["git", *args],
-            cwd=house,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-
     try:
-        repository = run_git(["rev-parse", "--is-inside-work-tree"])
+        repository = _run_git(house, ["rev-parse", "--is-inside-work-tree"])
     except OSError as exc:
         error = f"could not run git: {exc}" if has_git_directory() else None
         return None, None, None, None, set(), error
@@ -85,10 +86,10 @@ def _newest_committed_work_file(
     if repository.returncode != 0:
         return None, None, None, None, set(), None
 
-    listed = run_git(["ls-files", "-z"])
+    listed = _run_git(house, ["ls-files", "-z"])
     if listed.returncode != 0:
         return None, None, None, None, set(), listed.stderr.strip() or "git ls-files failed"
-    status = run_git(["status", "--porcelain", "--untracked-files=all"])
+    status = _run_git(house, ["status", "--porcelain", "--untracked-files=all"])
     if status.returncode != 0:
         return None, None, None, None, set(), status.stderr.strip() or "git status failed"
     untracked_paths: set[Path] = set()
@@ -113,7 +114,7 @@ def _newest_committed_work_file(
         return None, None, None, None, untracked_paths, None
 
     def last_commit(path: Path) -> tuple[float | None, str | None]:
-        result = run_git(["log", "-1", "--format=%ct", "--", path.as_posix()])
+        result = _run_git(house, ["log", "-1", "--format=%ct", "--", path.as_posix()])
         if result.returncode != 0:
             return None, result.stderr.strip() or f"git log failed for {path.as_posix()}"
         timestamp = result.stdout.strip()
@@ -153,6 +154,24 @@ def _newest_committed_work_file(
             newest_time = timestamp
             comparison = path_comparison
     return newest_path, newest_time, changelog_time, comparison, untracked_paths, None
+
+
+def _has_git_remote(house: Path) -> tuple[bool, str | None]:
+    def has_git_directory() -> bool:
+        return any((parent / ".git").exists() for parent in (house, *house.parents))
+
+    try:
+        repository = _run_git(house, ["rev-parse", "--is-inside-work-tree"])
+    except OSError as exc:
+        error = f"could not run git: {exc}" if has_git_directory() else None
+        return False, error
+    if repository.returncode != 0 or repository.stdout.strip() != "true":
+        return False, None
+
+    result = _run_git(house, ["remote"])
+    if result.returncode != 0:
+        return False, result.stderr.strip() or "git remote failed"
+    return bool(result.stdout.strip()), None
 
 
 def _index_has_project(index_text: str, name: str) -> bool:
@@ -220,6 +239,7 @@ def check_houses(
             continue
 
         changelog_mtime: float | None = None
+        license_text: str | None = None
         for req in required_files:
             req_path = house / req
             try:
@@ -231,8 +251,25 @@ def check_houses(
             else:
                 if not stat.S_ISREG(rst.st_mode):
                     findings.append(f"{name}: missing {req} at house root")
-                elif req == "CHANGELOG.md":
+                    continue
+                if req == "CHANGELOG.md":
                     changelog_mtime = rst.st_mtime
+                try:
+                    text = req_path.read_text(encoding="utf-8")
+                except (OSError, UnicodeError) as exc:
+                    errors.append(f"could not look: failed to read {req_path}: {exc}")
+                    continue
+                if not text.strip():
+                    findings.append(f"{name}: {req} is present and empty at house root")
+                if req == "LICENSE":
+                    license_text = text
+
+        if license_text is not None and "NOT LICENSED YET" in license_text:
+            has_remote, remote_error = _has_git_remote(house)
+            if remote_error is not None:
+                errors.append(f"could not look at remotes for {name}: {remote_error}")
+            elif has_remote:
+                findings.append(f"{name}: LICENSE is still the placeholder while the project is published")
 
         if changelog_mtime is not None:
             committed_path, committed_time, changelog_commit_time, comparison, untracked_paths, git_error = (

@@ -64,7 +64,50 @@ class TestCheckHouses(unittest.TestCase):
             self.assertIn("beta: missing CHANGELOG.md at house root", findings)
             self.assertIn("beta: missing LICENSE at house root", findings)
             self.assertIn("beta: not listed in INDEX.md", findings)
+            self.assertNotIn("beta: README.md is present and empty at house root", findings)
             self.assertEqual(main([str(root / "projects"), "--index", str(index)]), 1)
+
+    def test_empty_readme_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = root / "projects" / "empty-readme"
+            house.mkdir(parents=True)
+            (house / "README.md").write_text("", encoding="utf-8")
+            for fname in ("CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertIn("empty-readme: README.md is present and empty at house root", findings)
+
+    def test_whitespace_only_readme_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = root / "projects" / "blank-readme"
+            house.mkdir(parents=True)
+            (house / "README.md").write_text(" \n\n", encoding="utf-8")
+            for fname in ("CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertIn("blank-readme: README.md is present and empty at house root", findings)
+
+    def test_missing_readme_is_not_reported_as_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = root / "projects" / "missing-readme"
+            house.mkdir(parents=True)
+            for fname in ("CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertIn("missing-readme: missing README.md at house root", findings)
+            self.assertNotIn("missing-readme: README.md is present and empty at house root", findings)
 
     def test_index_match_does_not_false_positive_on_substring(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -150,6 +193,37 @@ class TestCheckHouses(unittest.TestCase):
             self.assertTrue(
                 any("delta: app.py is newer than CHANGELOG.md by commit times" in f for f in findings),
                 findings,
+            )
+
+    def test_placeholder_license_with_remote_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "licensed")
+            (house / "README.md").write_text("ok\n", encoding="utf-8")
+            (house / "CHANGELOG.md").write_text("ok\n", encoding="utf-8")
+            (house / "LICENSE").write_text("NOT LICENSED YET\n", encoding="utf-8")
+            self._git(house, "remote", "add", "origin", "https://example.com/licensed.git")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertIn(
+                "licensed: LICENSE is still the placeholder while the project is published", findings
+            )
+
+    def test_placeholder_license_without_remote_is_allowed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "unpublished")
+            (house / "README.md").write_text("ok\n", encoding="utf-8")
+            (house / "CHANGELOG.md").write_text("ok\n", encoding="utf-8")
+            (house / "LICENSE").write_text("NOT LICENSED YET\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertNotIn(
+                "unpublished: LICENSE is still the placeholder while the project is published", findings
             )
 
     def test_newer_changelog_commit_is_clean_with_matching_mtimes(self) -> None:
