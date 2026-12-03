@@ -64,6 +64,7 @@ def _run_git(house: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         encoding="utf-8",
+        errors="replace",
         check=False,
     )
 
@@ -80,27 +81,52 @@ def _newest_committed_work_file(
     except OSError as exc:
         error = f"could not run git: {exc}" if has_git_directory() else None
         return None, None, None, None, set(), error
-    if repository.stdout.strip() != "true":
+    if repository.returncode != 0 or repository.stdout.strip() != "true":
         error = "git could not identify the repository" if has_git_directory() else None
         return None, None, None, None, set(), error
-    if repository.returncode != 0:
+
+    head = _run_git(house, ["rev-parse", "--verify", "HEAD"])
+    if head.returncode != 0:
         return None, None, None, None, set(), None
+
+    prefix_result = _run_git(house, ["rev-parse", "--show-prefix"])
+    if prefix_result.returncode != 0:
+        return None, None, None, None, set(), prefix_result.stderr.strip() or "git rev-parse failed"
+    prefix = Path(prefix_result.stdout.strip())
 
     listed = _run_git(house, ["ls-files", "-z"])
     if listed.returncode != 0:
         return None, None, None, None, set(), listed.stderr.strip() or "git ls-files failed"
-    status = _run_git(house, ["status", "--porcelain", "--untracked-files=all"])
+    status = _run_git(house, ["status", "--porcelain", "-z", "--untracked-files=all"])
     if status.returncode != 0:
         return None, None, None, None, set(), status.stderr.strip() or "git status failed"
     untracked_paths: set[Path] = set()
     modified_paths: set[Path] = set()
-    for line in status.stdout.splitlines():
-        state = line[:2]
-        path = Path(line[3:])
+    deleted_paths: set[Path] = set()
+    records = [record for record in status.stdout.split("\0") if record]
+    index = 0
+    while index < len(records):
+        record = records[index]
+        state = record[:2]
+        path_text = record[3:]
+        if "R" in state or "C" in state:
+            index += 1
+            if index >= len(records):
+                return None, None, None, None, set(), "git status returned an incomplete rename or copy"
+            path_text = records[index]
+        repo_path = Path(path_text)
+        try:
+            path = repo_path.relative_to(prefix) if prefix != Path(".") else repo_path
+        except ValueError:
+            index += 1
+            continue
         if state == "??":
             untracked_paths.add(path)
         else:
             modified_paths.add(path)
+            if "D" in state:
+                deleted_paths.add(path)
+        index += 1
     tracked_files = [Path(path) for path in listed.stdout.split("\0") if path]
     if Path("CHANGELOG.md") not in tracked_files:
         return None, None, None, None, untracked_paths, None
@@ -128,7 +154,7 @@ def _newest_committed_work_file(
     changelog_time, error = last_commit(Path("CHANGELOG.md"))
     if error is not None or changelog_time is None:
         return None, None, None, None, untracked_paths, error
-    if Path("CHANGELOG.md") in modified_paths:
+    if Path("CHANGELOG.md") in modified_paths and Path("CHANGELOG.md") not in deleted_paths:
         try:
             changelog_time = (house / "CHANGELOG.md").stat().st_mtime
         except OSError as exc:
@@ -141,7 +167,7 @@ def _newest_committed_work_file(
         timestamp, error = last_commit(path)
         if error is not None:
             return None, None, None, None, untracked_paths, error
-        if path in modified_paths:
+        if path in modified_paths and path not in deleted_paths:
             try:
                 timestamp = (house / path).stat().st_mtime
             except OSError as exc:
@@ -166,7 +192,8 @@ def _has_git_remote(house: Path) -> tuple[bool, str | None]:
         error = f"could not run git: {exc}" if has_git_directory() else None
         return False, error
     if repository.returncode != 0 or repository.stdout.strip() != "true":
-        return False, None
+        error = "git could not identify the repository" if has_git_directory() else None
+        return False, error
 
     result = _run_git(house, ["remote"])
     if result.returncode != 0:

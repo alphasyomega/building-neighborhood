@@ -22,6 +22,7 @@ class TestCheckHouses(unittest.TestCase):
             capture_output=True,
             text=True,
             encoding="utf-8",
+            errors="replace",
             env=environment,
         )
 
@@ -31,6 +32,14 @@ class TestCheckHouses(unittest.TestCase):
         self._git(house, "init")
         self._git(house, "config", "user.name", "Test User")
         self._git(house, "config", "user.email", "test@example.com")
+        return house
+
+    def _parent_git_house(self, root: Path, name: str) -> Path:
+        self._git(root, "init")
+        self._git(root, "config", "user.name", "Test User")
+        self._git(root, "config", "user.email", "test@example.com")
+        house = root / "projects" / name
+        house.mkdir(parents=True)
         return house
 
     def test_clean_house_passes(self) -> None:
@@ -357,6 +366,126 @@ class TestCheckHouses(unittest.TestCase):
                 any("eta: app.py is newer than CHANGELOG.md by modification times" in f for f in findings),
                 findings,
             )
+
+    def test_subfolder_modified_file_is_seen_in_working_tree(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._parent_git_house(root, "subtree-working")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            source = house / "src.py"
+            source.write_text("first\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "CHANGELOG.md").write_text("updated\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-m", "docs", timestamp="2020-01-02T00:00:00+0000")
+            source.write_text("changed\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(any("subtree-working: src.py is newer" in finding for finding in findings), findings)
+
+    def test_subfolder_uses_commit_times(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._parent_git_house(root, "subtree-commits")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-m", "docs", timestamp="2020-01-01T00:00:00+0000")
+            (house / "src.py").write_text("work\n", encoding="utf-8")
+            self._git(root, "add", ".")
+            self._git(root, "commit", "-m", "source", timestamp="2020-01-02T00:00:00+0000")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("subtree-commits: src.py is newer than CHANGELOG.md by commit times" in finding for finding in findings),
+                findings,
+            )
+
+    def test_deleted_tracked_file_uses_its_commit_time(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "deleted")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            source = house / "src.py"
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "docs", timestamp="2020-01-01T00:00:00+0000")
+            source.write_text("work\n", encoding="utf-8")
+            self._git(house, "add", "src.py")
+            self._git(house, "commit", "-m", "source", timestamp="2020-01-02T00:00:00+0000")
+            source.unlink()
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("deleted: src.py is newer than CHANGELOG.md by commit times" in finding for finding in findings),
+                findings,
+            )
+
+    def test_staged_files_without_a_commit_use_modification_times(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "unborn")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            source = house / "src.py"
+            source.write_text("work\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            old = time.time() - 3600
+            os.utime(house / "CHANGELOG.md", (old, old))
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(
+                any("unborn: src.py is newer than CHANGELOG.md by modification times" in finding for finding in findings),
+                findings,
+            )
+
+    def test_unidentified_git_directory_reports_remote_error(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "broken-git")
+            (house / "README.md").write_text("ok\n", encoding="utf-8")
+            (house / "CHANGELOG.md").write_text("ok\n", encoding="utf-8")
+            (house / "LICENSE").write_text("NOT LICENSED YET\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "docs", timestamp="2020-01-01T00:00:00+0000")
+            (house / "src.py").write_text("work\n", encoding="utf-8")
+            self._git(house, "add", "src.py")
+            self._git(house, "commit", "-m", "source", timestamp="2020-01-02T00:00:00+0000")
+            (house / ".git" / "HEAD").unlink()
+
+            _, errors = check_houses(root / "projects")
+
+            self.assertTrue(any("could not look at remotes for broken-git" in error for error in errors), errors)
+
+    def test_non_ascii_modified_tracked_file_is_seen(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            house = self._git_house(root, "accented")
+            for fname in ("README.md", "CHANGELOG.md", "LICENSE"):
+                (house / fname).write_text("ok\n", encoding="utf-8")
+            source = house / "canción.py"
+            source.write_text("first\n", encoding="utf-8")
+            self._git(house, "add", ".")
+            self._git(house, "commit", "-m", "initial", timestamp="2020-01-01T00:00:00+0000")
+            (house / "CHANGELOG.md").write_text("updated\n", encoding="utf-8")
+            self._git(house, "add", "CHANGELOG.md")
+            self._git(house, "commit", "-m", "docs", timestamp="2020-01-02T00:00:00+0000")
+            source.write_text("changed\n", encoding="utf-8")
+
+            findings, errors = check_houses(root / "projects")
+
+            self.assertEqual(errors, [])
+            self.assertTrue(any("accented: canción.py is newer" in finding for finding in findings), findings)
 
 
 if __name__ == "__main__":
